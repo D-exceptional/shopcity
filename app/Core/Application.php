@@ -4,10 +4,18 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Routing\Router;
+use App\Http\Request;
+use App\Http\ResponseEmitter;
 use Dotenv\Dotenv;
 
 class Application
 {
+    /**
+     * The application instance.
+     */
+    protected static self $instance;
+
     /**
      * Service container.
      */
@@ -19,39 +27,65 @@ class Application
     protected Config $config;
 
     /**
-     * Application instance variable
-     */
-    protected static ?Application $instance = null;
-
-    /**
      * Registered service providers.
      */
     protected array $providers = [];
 
     /**
+     * Path attribute
+     */
+    protected string $basePath;
+
+    /**
+     * Booted state of the application.
+     */
+    protected bool $booted = false;
+
+    /**
+     * Booted state of the service providers.
+     */
+    protected bool $bootProviders = true;
+
+    /**
+     * Request instance.
+     */
+    protected ?Request $request = null;
+
+    /**
      * Create the application.
      */
-    public function __construct()
-    {
-        self::$instance = $this;
+    public function __construct(
+        string $path, 
+        bool $bootStatus = true
+    ) {
+        $this->basePath = rtrim($path, '/');
 
         $this->container = new Container();
+        $this->bootProviders = $bootStatus;
 
         /*
         |--------------------------------------------------------------------------
         | Register the application itself
         |--------------------------------------------------------------------------
         */
+        $this->container->instance(self::class, $this);
+        $this->container->instance('app', $this);
+        self::$instance = $this;
 
-        $this->container->instance(
-            Container::class,
-            $this->container
-        );
+        /*
+        |--------------------------------------------------------------------------
+        | Register the container itself
+        |--------------------------------------------------------------------------
+        */
+        $this->container->instance(Container::class, $this->container);
+    }
 
-        $this->container->instance(
-            self::class,
-            $this
-        );
+    /**
+     * Get the application instance.
+     */
+    public static function getInstance(): self
+    {
+        return self::$instance;
     }
 
     /**
@@ -71,11 +105,52 @@ class Application
     }
 
     /**
-     * Get application instance
+     * Get resource from the container.
      */
-    public static function getInstance(): self
+    public function get(string $resource): mixed
     {
-        return self::$instance;
+        return $this->container->get($resource);
+    }
+
+    /**
+     * Get the captured instance of the request.
+     * This method is the default way to get the request instance in the application. 
+     */
+    public function captureRequest(): Request
+    {
+        $this->request = $this->get(Request::class);
+
+        return $this->request;
+    }
+
+    /**
+     * Allow tests to inject a fake request
+     */
+    public function setRequest(Request $request): void
+    {
+        $this->request = $request;
+        $this->container->instance(Request::class, $request);
+    }
+
+    /**
+     * Get the request instance.
+     */
+    public function request(): Request
+    {
+        // Lazy-create if not already captured
+        if ($this->request === null) {
+            $this->captureRequest();
+        }
+
+        return $this->request;
+    }
+
+    /**
+     * Get the base path of the application.
+     */
+    public function basePath(string $path = ''): string
+    {
+        return $this->basePath . ($path ? '/' . ltrim($path, '/') : '');
     }
 
     /*
@@ -86,14 +161,14 @@ class Application
 
     protected function loadEnvironment(): void
     {
-        $env = ROOT_PATH . '/.env';
+        $env = $this->basePath('/.env');
 
         if (!file_exists($env)) {
             // You can throw an exception here instead because the .env is required for the app to run
             return;
         }
 
-        Dotenv::createImmutable(ROOT_PATH)->load();
+        Dotenv::createImmutable($this->basePath)->load();
     }
 
     /*
@@ -106,12 +181,9 @@ class Application
     {
         $this->config = new Config();
 
-        $this->config->load(ROOT_PATH . '/config');
+        $this->config->load($this->basePath('/config'));
 
-        $this->container->instance(
-            Config::class,
-            $this->config
-        );
+        $this->container->instance(Config::class, $this->config);
     }
 
     /*
@@ -127,9 +199,13 @@ class Application
         string $provider
     ): void {
 
-        $instance = $this->container->make(
-            $provider
-        );
+        foreach ($this->providers as $existing) {
+            if ($existing::class === $provider) {
+                return;
+            }
+        }
+
+        $instance = $this->get($provider);
 
         $instance->register();
 
@@ -144,7 +220,6 @@ class Application
     ): void {
 
         foreach ($providers as $provider) {
-
             $this->registerProvider($provider);
         }
     }
@@ -155,33 +230,94 @@ class Application
     public function bootProviders(): void
     {
         foreach ($this->providers as $provider) {
-
             $provider->boot();
-
         }
     }
-
 
     /**
      * Boot the application.
      */
-    public function boot(
-        bool $bootProviders = true
-    ): void {
+    public function boot(): void 
+    {
+        if ($this->booted) {
+            return;
+        }
+
+        $this->booted = true;
 
         $this->loadEnvironment();
 
         $this->loadConfiguration();
 
-        $providers = $this->config->get(
-            'providers.providers',
-            []
-        );
+        $providers = $this->config->get('providers.providers', []);
 
         $this->registerProviders($providers);
 
-        if ($bootProviders) {
+        if ($this->bootProviders) {
             $this->bootProviders();
         }
+    }
+
+    /**
+     * Run the application without emitting the response.
+     */
+    public function handle(): mixed
+    {
+        // $this->boot();
+
+        $request = $this->request();
+
+        $router = $this->get(Router::class);
+
+        $emitter = $this->get(ResponseEmitter::class);
+
+        $response = $router->dispatch($request);
+
+        /*
+        $processedResponse = $this->normalizeResponse(
+            $response
+        );
+
+        $emitter->emit($processedResponse);
+        */
+
+        $emitter->emit($response);
+    }
+
+    /**
+     * Normalize controller return values.
+     */
+    private function normalizeResponse(
+        mixed $response
+    ): Response {
+        /**
+         * This is the standard for the framework
+         */
+        if ($response instanceof Response) {
+            return $response;
+        }
+
+        throw new \RuntimeException(
+            'Controllers must return a Response instance.'
+        );
+    }
+
+    /**
+     * Run the application without emitting the response.
+     * This is useful for testing purposes or when you want to handle the response manually.
+     * This should be used with the kernel instead of the run method because the kernel 
+     * handles the request and returns the response without emitting it.
+     */
+    public function run(): mixed
+    {
+        $this->boot();
+
+        $request = $this->request();
+
+        $router = $this->get(Router::class);
+
+        $response = $router->dispatch($request);
+
+        return $response;
     }
 }

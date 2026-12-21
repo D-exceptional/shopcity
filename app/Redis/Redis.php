@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Redis;
 
+use App\Core\Application;
 use Predis\Client;
 
 use InvalidArgumentException;
@@ -18,6 +19,10 @@ class Redis
         'queue'       => 2,
         'rateLimiter' => 3,
     ];
+
+    public function __construct(
+        protected Application $app
+    ) {}
 
     // =============================================
     // CREATE OR RETURN EXISTING REDIS CONNECTION
@@ -38,7 +43,8 @@ class Redis
         }
 
         // Get Redis configuration
-        $options = config('redis');
+        $options = $this->app->config()
+            ->get('redis');
 
         // Attach database index to options
         $options['database'] = $this->databases[$name];

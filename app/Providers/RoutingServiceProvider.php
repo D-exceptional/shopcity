@@ -22,7 +22,7 @@ class RoutingServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        container()
+        $this->container()
             ->singleton(
                 Router::class
             );
@@ -33,7 +33,7 @@ class RoutingServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        container()
+        $this->container()
             ->singleton(
                 RouteLoader::class
             );
@@ -44,7 +44,7 @@ class RoutingServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        container()
+        $this->container()
             ->singleton(
                 UrlGenerator::class,
                 fn (Container $container) =>
@@ -59,7 +59,7 @@ class RoutingServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        container()
+        $this->container()
             ->get(RouteLoader::class)
             ->load();
     }

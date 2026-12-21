@@ -64,7 +64,7 @@
     <?php include_once ROOT_DIR_PATH . '/includes/public/footer.php'; ?>
     
     <!-- Docs View Overlay --->
-    <div class='overlay'>
+    <div class='overlay d-none'>
       <div class='close-overlay'>
         <i class='fa fa-times' aria-hidden='true'></i>
       </div>

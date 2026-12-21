@@ -22,7 +22,7 @@ $app = require_once BASE_PATH . '/bootstrap/console.php';
 // ===================================================
 // INITIALIZE QUEUE WORKER
 // ===================================================
-$worker = $app->container()->get(QueueWorker::class);
+$worker = $app->get(QueueWorker::class);
 
 // =============================================
 // GET WORKER TYPE FROM CLI PARAM (emails, otp)

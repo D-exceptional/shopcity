@@ -21,7 +21,7 @@ class ViewServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        container()
+        $this->container()
             ->singleton(
                 View::class
             );
@@ -29,40 +29,40 @@ class ViewServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $view = container()
+        $view = $this->container()
             ->get(View::class);
 
-        $session = container()
+        $session = $this->container()
             ->get(SessionInterface::class);
 
-        $cache = container()
+        $cache = $this->container()
             ->get(CacheInterface::class);
 
-        $currencyManager = container()
+        $currencyManager = $this->container()
             ->get(CurrencyManager::class);
 
-        $rateManager = container()
+        $rateManager = $this->container()
             ->get(RateManager::class);
 
-        $bankManager = container()
+        $bankManager = $this->container()
             ->get(BankManager::class);
 
-        $numberManager = container()
+        $numberManager = $this->container()
             ->get(NumberManager::class);
 
-        $timeManager = container()
+        $timeManager = $this->container()
             ->get(TimeManager::class);
 
-        $categoryModel = container()
+        $categoryModel = $this->container()
             ->get(Category::class);
 
-        $cartModel = container()
+        $cartModel = $this->container()
             ->get(Cart::class);
 
-        $userModel = container()
+        $userModel = $this->container()
             ->get(User::class);
 
-        $notificationService = container()
+        $notificationService = $this->container()
             ->get(NotificationService::class);
 
         // CSRF Token
@@ -102,7 +102,7 @@ class ViewServiceProvider extends ServiceProvider
             // Get profile
             $avatar = $userModel->getProfile($userId);
             $profile = ($avatar === 'None')
-                ? asset('img/avatar.jpg')
+                ? '/assets/img/avatar.jpg'
                 : $avatar;
         }
 
@@ -120,15 +120,15 @@ class ViewServiceProvider extends ServiceProvider
         }
 
         // Get App Data
-        $appName = config('app.name');
-        $appUrl  = config('app.url');
+        $appData = $this->config()
+            ->get('app');
 
         // -----------------------------------------
         // SHARE VIEW DATA GLOBALLY ACROSS APP
         // -----------------------------------------
 
-        $view->share('appName', $appName);
-        $view->share('appUrl', $appUrl);
+        $view->share('appName', $appData['name']);
+        $view->share('appUrl', $appData['url']);
         $view->share('csrfToken', $csrfToken);
         $view->share('currencyManager', $currencyManager);
         $view->share('rateManager', $rateManager);

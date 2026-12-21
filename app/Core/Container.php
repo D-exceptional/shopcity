@@ -213,8 +213,8 @@ class Container
          * -----------------------------------------
          */
         if (
-            $concrete instanceof Closure ||
-            is_callable($concrete)
+            $concrete instanceof Closure 
+            //|| is_callable($concrete)
         ) {
 
             return $concrete($this);

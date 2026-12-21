@@ -6,28 +6,33 @@ namespace App\Core;
 
 use App\Http\Request;
 use App\Http\Response;
-use App\Routing\Router;
+use App\Http\ResponseEmitter;
 
 class Kernel
 {
     public function __construct(
-        protected Router $router
+        protected Application $app
     ) {}
 
     /**
      * Handle an incoming request.
      */
     public function handle(
-        Request $request
-    ): Response {
+        ?Request $request = null
+    ): mixed {
+        if ($request !== null) {
+            $this->app->setRequest($request);
+        }
 
-        $controllerResponse = $this->router->dispatch(
-            $request
+        $applicationResponse = $this->app->run();
+
+        $processedResponse = $this->normalizeResponse(
+            $applicationResponse
         );
 
-        return $this->normalizeResponse(
-            $controllerResponse
-        );
+        $emitter = $this->app->get(ResponseEmitter::class);
+
+        $emitter->emit($processedResponse);
     }
 
     /**
@@ -36,13 +41,15 @@ class Kernel
     private function normalizeResponse(
         mixed $response
     ): Response {
-
-        if (!$response instanceof Response) {
-            throw new \RuntimeException(
-                'Controllers must return a Response instance.'
-            );
+        /**
+         * This is the standard for the framework
+         */
+        if ($response instanceof Response) {
+            return $response;
         }
 
-        return $response;
+        throw new \RuntimeException(
+            'Controllers must return a Response instance.'
+        );
     }
 }

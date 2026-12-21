@@ -12,7 +12,7 @@ return [
 
     'providers' => [
 
-        App\Providers\CoreServiceProvider::class,
+        App\Providers\RequestServiceProvider::class,
 
         App\Providers\ExceptionServiceProvider::class,
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use App\Core\Application;
 use Exception;
 
 class Jwt
@@ -11,9 +12,11 @@ class Jwt
     protected string $secret;
     protected string $algo = 'sha256';
 
-    public function __construct()
-    {
-        $this->secret = config('jwt.secret'); 
+    public function __construct(
+        protected Application $app
+    ) {
+        $this->secret = $this->app->config()
+            ->get('jwt.secret', ''); 
     }
 
     /**

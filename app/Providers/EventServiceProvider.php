@@ -11,7 +11,7 @@ class EventServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        container()
+        $this->container()
             ->singleton(
                 EventDispatcher::class,
                 fn (Container $container) => new EventDispatcher(
@@ -22,10 +22,11 @@ class EventServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $dispatcher = container()
+        $dispatcher = $this->container()
             ->get(EventDispatcher::class);
 
-        $events = config('events', []);
+        $events = $this->config()
+            ->get('events', []);
 
         foreach ($events as $event => $listeners) {
 

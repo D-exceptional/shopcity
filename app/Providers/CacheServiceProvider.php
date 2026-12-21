@@ -18,12 +18,13 @@ class CacheServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        container()
+        $this->container()
             ->singleton(
                 CacheInterface::class,
                 function (Container $container) {
 
-                    $driver = config('cache.driver', 'file');
+                    $driver = $this->config()
+                        ->get('cache.driver', 'file');
 
                     return match ($driver) {
 
@@ -49,3 +50,4 @@ class CacheServiceProvider extends ServiceProvider
         // No cache boot process is currently required.
     }
 }
+    

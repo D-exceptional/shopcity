@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Database;
 
+use App\Core\Application;
 use PDO;
 use PDOException;
 use Exception;
@@ -12,8 +13,9 @@ class Connection
 {
     protected ?PDO $sharedConnection = null;
 
-    public function __construct()
-    {
+    public function __construct(
+        protected Application $app
+    ) {
         if ($this->sharedConnection === null) {
             $this->sharedConnection = $this->connect();
         }
@@ -24,10 +26,13 @@ class Connection
     // =========================================
     protected function connect(): PDO
     {
-        $host = config('database.mysql.host', 'mysql');
-        $db   = config('database.mysql.name', 'shopcity');
-        $user = config('database.mysql.user', 'shopcity_user');
-        $pass = config('database.mysql.pass', '');
+        $dbConfig = $this->app->config()
+            ->get('database.mysql', []); 
+
+        $host =  $dbConfig['host'] ?? 'mysql';
+        $db   =  $dbConfig['name'] ?? 'shopcity';
+        $user =  $dbConfig['user'] ?? 'shopcity_user';
+        $pass =  $dbConfig['pass'] ?? '';
 
         if (!$db || !$user) {
             throw new Exception(

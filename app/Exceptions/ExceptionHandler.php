@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use App\Core\Application;
 use App\Http\Request;
 use App\Http\Response;
 use App\Http\ResponseEmitter;
@@ -12,6 +13,7 @@ use Throwable;
 class ExceptionHandler
 {
     public function __construct(
+        protected Application $app,
         protected Request $request,
         protected Response $response,
         protected ResponseEmitter $emitter,
@@ -32,8 +34,8 @@ class ExceptionHandler
         }
 
         // Enable error reporting and logging based on the application configuration.
-        ini_set('display_errors', config('app.debug') ? '1' : '0');
-        ini_set('display_startup_errors', config('app.debug') ? '1' : '0');
+        ini_set('display_errors', $this->app->config()->get('app.debug') ? '1' : '0');
+        ini_set('display_startup_errors', $this->app->config()->get('app.debug') ? '1' : '0');
 
         error_reporting(E_ALL);
 
@@ -228,7 +230,7 @@ class ExceptionHandler
          * Include debugging information only
          * when application debugging is enabled.
          */
-        if (config('app.debug')) {
+        if ($this->app->config()->get('app.debug')) {
             $data['exception'] = [
                 'class' => $exception::class,
                 'message' => $exception->getMessage(),
@@ -403,7 +405,7 @@ class ExceptionHandler
          * Development environment:
          * expose the actual exception message.
          */
-        if (config('app.debug')) {
+        if ($this->app->config()->get('app.debug')) {
             return $exception->getMessage();
         }
 

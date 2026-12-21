@@ -17,11 +17,13 @@ class SessionServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        container()
+        $this->container()
             ->singleton(
                 SessionInterface::class,
                 function (Container $container) {
-                    $driver = config('session.driver', 'file');
+
+                    $driver = $this->config()
+                        ->get('session.driver', 'file');
 
                     return match ($driver) {
 
@@ -42,7 +44,7 @@ class SessionServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        container()
+        $this->container()
             ->get(SessionInterface::class)
             ->start();
     }

@@ -12,7 +12,6 @@ if (!function_exists('app')) {
     function app(): Application
     {
         return Application::getInstance();
-
     }
 }
 
@@ -63,39 +62,6 @@ if (!function_exists('route')) {
             );
     }
 }
-
-/**
- * -----------------------------------------
- * Base project path
- * -----------------------------------------
- */
-if (!function_exists('base_path')) {
-
-    function base_path(
-        string $path = ''
-    ): string {
-
-        return ROOT_PATH .
-            ($path ? DIRECTORY_SEPARATOR . $path : '');
-    }
-}
-
-/**
- * -----------------------------------------
- * Storage path helper
- * -----------------------------------------
- */
-if (!function_exists('storage_path')) {
-
-    function storage_path(
-        string $path = ''
-    ): string {
-
-        return base_path('storage') .
-            ($path ? DIRECTORY_SEPARATOR . $path : '');
-    }
-}
-
 
 /**
  * -----------------------------------------

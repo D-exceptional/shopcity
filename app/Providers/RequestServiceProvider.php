@@ -11,7 +11,7 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Http\ResponseEmitter;
 
-class CoreServiceProvider extends ServiceProvider
+class RequestServiceProvider extends ServiceProvider
 {
     /**
      * Register core HTTP services.
@@ -24,9 +24,21 @@ class CoreServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        container()
+        $this->container()
             ->singleton(
-                Request::class
+                Request::class, 
+                function () {
+                    return Request::capture();
+                }
+            );
+
+        // Alias, so $container->get('request') still work
+        $this->container()
+            ->singleton(
+                'request', 
+                function (Container $container) {
+                    return $container->get(Request::class);
+                }
             );
 
         /*
@@ -35,7 +47,7 @@ class CoreServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        container()
+        $this->container()
             ->bind(
                 Response::class,
                 fn (Container $container) => new Response(
@@ -49,7 +61,7 @@ class CoreServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        container() 
+        $this->container()
             ->singleton(
                 ResponseEmitter::class
             );
@@ -60,7 +72,7 @@ class CoreServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        container()
+        $this->container()
             ->singleton(
                 Kernel::class
             );
@@ -74,4 +86,3 @@ class CoreServiceProvider extends ServiceProvider
         // No core boot process is currently required.
     }
 }
-

@@ -34,7 +34,7 @@ $app = require_once BASE_PATH . '/bootstrap/console.php';
 |--------------------------------------------------------------------------
 */
 
-$router = $app->container()->get(Router::class);
+$router = $app->get(Router::class);
 
 /*
 |--------------------------------------------------------------------------
@@ -42,10 +42,8 @@ $router = $app->container()->get(Router::class);
 |--------------------------------------------------------------------------
 */
 
-$routeCollections = config(
-    'router.collections',
-    ['api', 'web']
-);
+$routeCollections = $app->config()
+    ->get('router.collections', ['api', 'web']);
 
 $totalCollections = 0;
 

@@ -2,56 +2,50 @@
 
 declare(strict_types=1);
 
+// ------------------------------------
+// DEFINE ROOT PATH
+// ------------------------------------
 define(
-    'BASE_PATH',
+    'ROOT_PATH',
     dirname(__DIR__)
 );
 
-// Enable full error reporting (local development, change both to 0 on production)
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
+// ------------------------------------
+// ERROR REPORTING
+//
+// Enable error reporting:
+// Set the values to 1 for local development
+// Set the values to 0 for production
+// ------------------------------------
+$isLocal = in_array($_ENV['APP_ENV'] ?? 'local', ['local', 'development']);
+ini_set('display_errors', $isLocal ? '1' : '0');
+ini_set('display_startup_errors', $isLocal ? '1' : '0');
 
 error_reporting(E_ALL);
 
 // ------------------------------------
-// IMPORT REQUIRED CLASSES
-// ------------------------------------
-use App\Core\Kernel;
-use App\Http\Request;
-use App\Http\ResponseEmitter;
-
-// ------------------------------------
 // BOOT APPLICATION 
 // ------------------------------------
-$app = require BASE_PATH . '/bootstrap/app.php';
+$app = require ROOT_PATH . '/bootstrap/app.php';
+
+// ---------------------------------------------
+// HANDLE INCOMING REQUEST VIA THE APPLICATION
+// ---------------------------------------------
+$app->handle();
+
+/**
+ * Use this block if you wish to use 
+ * the kernel instead of the application 
+ * to handle the request and emit the response.
+ */
 
 // ------------------------------------
 // LOAD REQUEST CLASS
 // ------------------------------------
-$request = $app
-    ->container()
-    ->get(Request::class);
+// $request = $app->get(Request::class);
 
 // ------------------------------------
-// LOAD KERNEL CLASS
+// HANDLE INCOMING REQUEST VIA KERNEL
 // ------------------------------------
-$kernel = $app
-    ->container()
-    ->get(Kernel::class);
-
-// ------------------------------------
-// LOAD HTTP RESPONSE EMITTER
-// ------------------------------------
-$emitter = $app
-    ->container()
-    ->get(ResponseEmitter::class);
-
-// ------------------------------------
-// HANDLE INCOMING REQUEST
-// ------------------------------------
-$response = $kernel->handle($request);
-
-// ------------------------------------
-// EMIT RESPONSE TO CLIENT
-// ------------------------------------
-$emitter->emit($response);
+// $kernel = $app->get(Kernel::class);
+// $kernel->handle($request);

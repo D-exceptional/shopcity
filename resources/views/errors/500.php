@@ -3,7 +3,7 @@
 
     // Define Base Directory
     define(
-        'ROOT_DIR_PATH', 
+        'BASE_DIR', 
         dirname(__DIR__, 2)
     );
 ?>
@@ -14,13 +14,13 @@
 <head>
     <title><?= $appName ?> | <?= $status ?></title>
     <!-- Include Head Section -->
-    <?php include_once ROOT_DIR_PATH . '/includes/public/head.php'; ?>
+    <?php include_once BASE_DIR . '/includes/public/head.php'; ?>
 </head>
 
 <body>
 
     <!-- Include Header Section -->
-    <?php include_once ROOT_DIR_PATH. '/includes/public/header.php'; ?>
+    <?php include_once BASE_DIR . '/includes/public/header.php'; ?>
 
     <!-- Single Page Header start -->
     <div class="container-fluid page-header py-5">
@@ -52,7 +52,7 @@
     <!-- 404 End -->
 
     <!-- Include Footer Section -->
-    <?php include_once ROOT_DIR_PATH . '/includes/public/footer.php'; ?>
+    <?php include_once BASE_DIR . '/includes/public/footer.php'; ?>
 
 </body>
 </html>

@@ -10,7 +10,7 @@ return [
 
         'file' => [
 
-            'path' => storage_path('cache')
+            'path' => storage_path('/framework/cache/files/')
 
         ],
 

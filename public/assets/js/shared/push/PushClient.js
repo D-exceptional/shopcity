@@ -261,7 +261,8 @@ export default class PushClient {
         );
       }
 
-      return true;
+      // return true;
+      return result;
     } catch (_) {
       if (!silent) {
         displayMessage("Network error occurred", "warning");

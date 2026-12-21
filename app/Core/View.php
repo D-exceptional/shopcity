@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Core\Application;
+
 class View
 {
      /**
@@ -12,6 +14,10 @@ class View
      * @var array<string, mixed>
      */
     protected array $shared = [];
+
+    public function __construct(
+        protected Application $app
+    ) {}
 
     /**
      * Share data with all views.
@@ -37,14 +43,14 @@ class View
     ): string {
 
         // Check if views are enabled.
-        if (!config('app.display.use_views')) {
+        if (!$this->app->config()->get('app.display.use_views')) {
             throw new \RuntimeException('Views are disabled in the configuration.');
         }
 
         // Resolve view directory.
         $viewPath = dirname(__DIR__, 2)
             . DIRECTORY_SEPARATOR
-            . config('app.display.view_path');
+            . $this->app->config()->get('app.display.view_path');
 
         // Convert dot notation.
         $view = str_replace(
