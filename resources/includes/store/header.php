@@ -336,7 +336,7 @@
         <?php endif; ?>
 
         <div class="dropdown-divider"></div>
-        <a href="/store/notification" class="dropdown-item dropdown-footer">View all</a>
+        <a href="#" class="dropdown-item dropdown-footer">View all</a>
       </div>
       </li>
     </ul>

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Api;
 
-use App\Core\Result;
 use App\Events\Store\StoreCreated;
 use App\Events\Store\StoreStatusUpdated;
 use App\Events\Store\StoreAvatarUpdated;

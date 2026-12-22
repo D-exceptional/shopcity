@@ -6,12 +6,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Services\Api\Result;
 use App\Services\Api\LinkService;
 
 class LinkController extends Controller
 {
     public function __construct(
-        protected Response $response, 
+        protected Response $response,
         protected LinkService $service
     ) {}
 
@@ -25,7 +26,7 @@ class LinkController extends Controller
         $status    = $request->input('status'); 
         $result = $this->service->create($productId, $userId, $short, $long, $code, $status);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findAll(Request $request): Response
@@ -33,7 +34,7 @@ class LinkController extends Controller
         $productId = (int) $request->route('id'); 
         $result = $this->service->findAll($productId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findOne(Request $request): Response
@@ -41,7 +42,7 @@ class LinkController extends Controller
         $linkId = (int) $request->route('id'); 
         $result = $this->service->findOne($linkId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function updateAll(Request $request): Response
@@ -50,7 +51,7 @@ class LinkController extends Controller
         $status    = $request->input('status'); 
         $result = $this->service->updateAll($productId, $status);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function updateOne(Request $request): Response
@@ -59,7 +60,7 @@ class LinkController extends Controller
         $status = $request->input('status'); 
         $result = $this->service->updateOne($linkId, $status);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function deleteAll(Request $request): Response
@@ -67,8 +68,7 @@ class LinkController extends Controller
         $productId = (int) $request->route('id'); 
         $result = $this->service->deleteAll($productId);
 
-        return $this->response->json($result->toArray(), $result->status());
-
+        return $this->respond($result);
     }
 
     public function deleteOne(Request $request): Response
@@ -76,7 +76,19 @@ class LinkController extends Controller
         $linkId = (int) $request->route('id'); 
         $result = $this->service->deleteOne($linkId);
 
-        return $this->response->json($result->toArray(), $result->status());
-        
+        return $this->respond($result);
+    }
+
+    /**
+     * Helper method to respond with a JSON response based on the Result object.
+     */
+    private function respond(
+        Result $result
+    ): Response {
+
+        return $this->response->json(
+            $result->toArray(), 
+            $result->status()
+        );
     }
 }

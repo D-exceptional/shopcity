@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Core\Container;
 use App\Exceptions\ExceptionHandler;
 use App\Http\Request;
 use App\Http\Response;
@@ -20,13 +19,13 @@ class ExceptionServiceProvider extends ServiceProvider
         $this->container()
             ->singleton(
                 ExceptionHandler::class,
-                function (Container $container) {
+                function () {
 
                     return new ExceptionHandler(
                         $this->app,
-                        $container->get(Request::class),
-                        $container->get(Response::class),
-                        $container->get(ResponseEmitter::class),
+                        $this->container()->get(Request::class),
+                        $this->container()->get(Response::class),
+                        $this->container()->get(ResponseEmitter::class),
                         BASE_PATH . '/storage/logs/application.log'
                     );
                 }

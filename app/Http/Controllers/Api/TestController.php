@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Response;
+use App\Services\Api\Result;
 use App\Services\Api\TestService;
 
 class TestController extends Controller
@@ -21,7 +22,7 @@ class TestController extends Controller
     {
         $result = $this->service->ping();
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     // =========================================
@@ -31,7 +32,7 @@ class TestController extends Controller
     {
         $result = $this->service->redis();
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     // =========================================
@@ -41,6 +42,19 @@ class TestController extends Controller
     {
         $result = $this->service->event();
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
+    }
+
+    /**
+     * Helper method to respond with a JSON response based on the Result object.
+     */
+    private function respond(
+        Result $result
+    ): Response {
+
+        return $this->response->json(
+            $result->toArray(), 
+            $result->status()
+        );
     }
 }

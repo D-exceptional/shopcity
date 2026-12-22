@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Api;
 
-use App\Core\Result;
 use App\Support\TextManager;
 use App\Events\Mail\MailSent;
 use App\Events\EventDispatcher;

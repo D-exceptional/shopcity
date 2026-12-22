@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Routing;
 
-use App\Core\Container;
+use App\Core\Application;
 use App\Exceptions\DuplicateRouteException;
 use App\Exceptions\DuplicateRouteNameException;
 use App\Exceptions\InvalidRoutePatternException;
@@ -47,7 +47,7 @@ class Router
     // =========================================
 
     public function __construct(
-        protected Container $container
+        protected Application $app
     ) {}
 
 
@@ -531,7 +531,7 @@ class Router
         Request $request
     ): Response {
 
-        $controller = $this->container->get(
+        $controller = $this->app->get(
             $route->controller()
         );
 
@@ -547,13 +547,15 @@ class Router
             $params
         ): Response {
 
-            return $this->container->call(
-                [$controller, $action],
-                [
-                    'request' => $request,
-                    ...$params,
-                ]
-            );
+            return $this->app
+                ->container()
+                ->call(
+                    [$controller, $action],
+                    [
+                        'request' => $request,
+                        ...$params,
+                    ]
+                );
         };
 
         foreach (
@@ -576,18 +578,20 @@ class Router
                     []
                 );
 
-                $middleware = $this->container->get(
+                $middleware = $this->app->get(
                     $class
                 );
 
-                return $this->container->call(
-                    [$middleware, $method],
-                    [
-                        'request' => $request,
-                        'next' => $next,
-                        'config' => $config,
-                    ]
-                );
+                return $this->app
+                    ->container()
+                    ->call(
+                        [$middleware, $method],
+                        [
+                            'request' => $request,
+                            'next' => $next,
+                            'config' => $config,
+                        ]
+                    );
             };
         }
 

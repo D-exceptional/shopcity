@@ -6,12 +6,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Services\Api\Result;
 use App\Services\Api\OrderService;
 
 class OrderController extends Controller
 {
     public function __construct(
-        protected Response $response, 
+        protected Response $response,
         protected OrderService $service
     ) {}
 
@@ -21,7 +22,7 @@ class OrderController extends Controller
         $code   = $request->route('code');
         $result = $this->service->trackOrder($userId, $code);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function getOrder(Request $request): Response
@@ -29,7 +30,7 @@ class OrderController extends Controller
         $orderId = (int) $request->route('id');
         $result = $this->service->getOrder($orderId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function getAllOrders(Request $request): Response
@@ -37,7 +38,7 @@ class OrderController extends Controller
         $page = (int) $request->route('page');
         $result = $this->service->getAllOrders($page);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function getOrdersByStatus(Request $request): Response
@@ -46,7 +47,7 @@ class OrderController extends Controller
         $page   = (int) $request->route('page');
         $result = $this->service->getOrdersByStatus($status, $page);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function getUserOrders(Request $request): Response
@@ -55,7 +56,7 @@ class OrderController extends Controller
         $page   = (int) $request->route('page');
         $result = $this->service->getUserOrders($userId, $page);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function getStoreOrders(Request $request): Response
@@ -64,7 +65,7 @@ class OrderController extends Controller
         $page    = (int) $request->route('page');
         $result = $this->service->getStoreOrders($storeId, $page);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function getStoreOrdersByStatus(Request $request): Response
@@ -74,7 +75,7 @@ class OrderController extends Controller
         $page    = (int) $request->route('page');
         $result = $this->service->getStoreOrdersByStatus($storeId, $status, $page);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function updateItemStatus(Request $request): Response
@@ -83,7 +84,7 @@ class OrderController extends Controller
         $status = $request->route('status');
         $result = $this->service->updateItemStatus($itemId, $status);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function completeOrder(Request $request): Response
@@ -91,7 +92,7 @@ class OrderController extends Controller
         $orderId = (int) $request->route('id');
         $result = $this->service->completeOrder($orderId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function cancelOrder(Request $request): Response
@@ -100,7 +101,7 @@ class OrderController extends Controller
         $orderId = (int) $request->route('id');
         $result = $this->service->cancelOrder($user, $orderId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function getSalesSummary(Request $request): Response
@@ -121,6 +122,19 @@ class OrderController extends Controller
             $endDate
         );
         
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
+    }
+
+    /**
+     * Helper method to respond with a JSON response based on the Result object.
+     */
+    private function respond(
+        Result $result
+    ): Response {
+
+        return $this->response->json(
+            $result->toArray(), 
+            $result->status()
+        );
     }
 }

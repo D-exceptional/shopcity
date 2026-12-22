@@ -6,12 +6,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Services\Api\Result;
 use App\Services\Api\ProductMediaService;
 
 class ProductMediaController extends Controller
 {
     public function __construct(
-        protected Response $response, 
+        protected Response $response,
         protected ProductMediaService $service
     ) {}
 
@@ -20,7 +21,7 @@ class ProductMediaController extends Controller
         $productId = (int) $request->route('id');
         $result = $this->service->findAll($productId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findOne(Request $request): Response
@@ -28,7 +29,7 @@ class ProductMediaController extends Controller
         $mediaId = (int) $request->route('id');
         $result = $this->service->findOne($mediaId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function update(Request $request): Response
@@ -37,7 +38,7 @@ class ProductMediaController extends Controller
         $newUrl  = $request->input('url');
         $result = $this->service->update($mediaId, $newUrl);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function deleteAll(Request $request): Response
@@ -45,7 +46,7 @@ class ProductMediaController extends Controller
         $productId = (int) $request->route('id');
         $result = $this->service->deleteAll($productId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function deleteOne(Request $request): Response
@@ -53,7 +54,7 @@ class ProductMediaController extends Controller
         $mediaId = (int) $request->route('id');
         $result = $this->service->deleteOne($mediaId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function deleteBulk(Request $request): Response
@@ -61,6 +62,19 @@ class ProductMediaController extends Controller
         $mediaUrls = $request->input('urls');
         $result = $this->service->deleteBulk($mediaUrls);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
+    }
+
+    /**
+     * Helper method to respond with a JSON response based on the Result object.
+     */
+    private function respond(
+        Result $result
+    ): Response {
+
+        return $this->response->json(
+            $result->toArray(), 
+            $result->status()
+        );
     }
 }

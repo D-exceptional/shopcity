@@ -6,12 +6,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Services\Api\Result;
 use App\Services\Api\MailService;
 
 class MailController extends Controller
 {
     public function __construct(
-        protected Response $response, 
+        protected Response $response,
         protected MailService $service
     ) {}
 
@@ -21,7 +22,7 @@ class MailController extends Controller
         $name  = $request->user()['name'];
         $result = $this->service->countMessages($email, $name);
         
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function getInbox(Request $request): Response
@@ -30,7 +31,7 @@ class MailController extends Controller
         $page  = (int) $request->route('page');
         $result = $this->service->getInbox($email, $page);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function getOutbox(Request $request): Response
@@ -39,8 +40,7 @@ class MailController extends Controller
         $page  = (int) $request->route('page');
         $result = $this->service->getOutbox($name, $page);
 
-        return $this->response->json($result->toArray(), $result->status());
-        
+        return $this->respond($result);
     }
 
     public function getMail(Request $request): Response
@@ -48,8 +48,7 @@ class MailController extends Controller
         $mailId = (int) $request->route('id');
         $result = $this->service->getMail($mailId);
 
-        return $this->response->json($result->toArray(), $result->status());
-        
+        return $this->respond($result);
     }
 
     public function deleteMail(Request $request): Response
@@ -57,8 +56,7 @@ class MailController extends Controller
         $mailId = (int) $request->route('id');
         $result = $this->service->deleteMail($mailId);
 
-        return $this->response->json($result->toArray(), $result->status());
-        
+        return $this->respond($result);
     }
 
     /**
@@ -83,6 +81,19 @@ class MailController extends Controller
             $file
         );
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
+    }
+
+    /**
+     * Helper method to respond with a JSON response based on the Result object.
+     */
+    private function respond(
+        Result $result
+    ): Response {
+
+        return $this->response->json(
+            $result->toArray(), 
+            $result->status()
+        );
     }
 }

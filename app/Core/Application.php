@@ -32,17 +32,17 @@ class Application
     protected array $providers = [];
 
     /**
-     * Path attribute
+     * Base path attribute
      */
     protected string $basePath;
 
     /**
-     * Booted state of the application.
+     * Boot state of the application.
      */
     protected bool $booted = false;
 
     /**
-     * Booted state of the service providers.
+     * Boot for controller service providers.
      */
     protected bool $bootProviders = true;
 
@@ -146,7 +146,7 @@ class Application
     }
 
     /**
-     * Get the base path of the application.
+     * Build base paths for the application resources.
      */
     public function basePath(string $path = ''): string
     {
@@ -259,12 +259,13 @@ class Application
     }
 
     /**
-     * Run the application without emitting the response.
+     * Run the application (with response processing).
+     * 
+     * This handles everything and sends the response
+     * to the client.
      */
     public function handle(): mixed
     {
-        // $this->boot();
-
         $request = $this->request();
 
         $router = $this->get(Router::class);
@@ -273,19 +274,29 @@ class Application
 
         $response = $router->dispatch($request);
 
-        /*
-        $processedResponse = $this->normalizeResponse(
-            $response
-        );
-
-        $emitter->emit($processedResponse);
-        */
-
         $emitter->emit($response);
     }
 
     /**
-     * Normalize controller return values.
+     * Run the application (with response processing).
+     * 
+     * This method should ideally be used in the kernel because it runs the application
+     * and sends the response to the kernel to process further or send to the client.
+     * This is useful for testing purposes or when you want to handle the response manually.
+     */
+    public function run(): mixed
+    {
+        $request = $this->request();
+
+        $router = $this->get(Router::class);
+
+        $response = $router->dispatch($request);
+
+        return $response;
+    }
+
+    /**
+     * Helper method:- Normalize controller return values.
      */
     private function normalizeResponse(
         mixed $response
@@ -300,24 +311,5 @@ class Application
         throw new \RuntimeException(
             'Controllers must return a Response instance.'
         );
-    }
-
-    /**
-     * Run the application without emitting the response.
-     * This is useful for testing purposes or when you want to handle the response manually.
-     * This should be used with the kernel instead of the run method because the kernel 
-     * handles the request and returns the response without emitting it.
-     */
-    public function run(): mixed
-    {
-        $this->boot();
-
-        $request = $this->request();
-
-        $router = $this->get(Router::class);
-
-        $response = $router->dispatch($request);
-
-        return $response;
     }
 }

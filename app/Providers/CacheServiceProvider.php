@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Core\Container;
 use App\Contracts\CacheInterface;
 use App\Cache\Drivers\ApcuDriver;
 use App\Cache\Drivers\FileDriver;
@@ -21,18 +20,18 @@ class CacheServiceProvider extends ServiceProvider
         $this->container()
             ->singleton(
                 CacheInterface::class,
-                function (Container $container) {
+                function () {
 
                     $driver = $this->config()
                         ->get('cache.driver', 'file');
 
                     return match ($driver) {
 
-                        'apcu' => $container->get(ApcuDriver::class),
+                        'apcu' =>  $this->container()->get(ApcuDriver::class),
 
-                        'file' => $container->get(FileDriver::class),
+                        'file' =>  $this->container()->get(FileDriver::class),
 
-                        'redis' => $container->get(RedisDriver::class),
+                        'redis' =>  $this->container()->get(RedisDriver::class),
 
                         default => throw new \RuntimeException(
                             "Unsupported cache driver [{$driver}]."

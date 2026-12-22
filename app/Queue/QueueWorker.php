@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Queue;
 
-use App\Core\Container;
+use App\Core\Application;
 use App\Redis\Redis;
 use App\Redis\RedisQueue;
 use App\Models\Jobs;
@@ -12,7 +12,7 @@ use App\Models\Jobs;
 class QueueWorker extends RedisQueue
 {
     public function __construct(
-        protected Container $container,
+        protected Application $app,
         Redis $redis,
         protected Jobs $jobModel
     ) {
@@ -126,7 +126,7 @@ class QueueWorker extends RedisQueue
                 // -----------------------------------------
                 // RESOLVE JOB THROUGH CONTAINER
                 // -----------------------------------------
-                $job = $this->container->get($class);
+                $job = $this->app->get($class);
 
                 // -----------------------------------------
                 // INJECT RUNTIME DATA

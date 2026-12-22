@@ -26,17 +26,13 @@ class Kernel
 
         $applicationResponse = $this->app->run();
 
-        $processedResponse = $this->normalizeResponse(
-            $applicationResponse
-        );
-
         $emitter = $this->app->get(ResponseEmitter::class);
 
-        $emitter->emit($processedResponse);
+        $emitter->emit($applicationResponse);
     }
 
     /**
-     * Normalize controller return values.
+     * Helper method:- Normalize controller return values.
      */
     private function normalizeResponse(
         mixed $response

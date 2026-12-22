@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Core\Container;
 use App\Events\EventDispatcher;
 
 class EventServiceProvider extends ServiceProvider
@@ -14,8 +13,8 @@ class EventServiceProvider extends ServiceProvider
         $this->container()
             ->singleton(
                 EventDispatcher::class,
-                fn (Container $container) => new EventDispatcher(
-                    $container
+                fn () => new EventDispatcher(
+                    $this->app
                 )
             );
     }

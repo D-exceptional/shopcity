@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
+use App\Core\Application;
 use App\Http\Request;
 use App\Contracts\SessionInterface;
 use App\Exceptions\MiddlewareException;
@@ -11,6 +12,7 @@ use App\Exceptions\MiddlewareException;
 class AuthMiddleware
 {
     public function __construct(
+        protected Application $app,
         protected SessionInterface $session
     ) {}
 
@@ -34,9 +36,11 @@ class AuthMiddleware
 
         if (!$isValidSession) {
 
-            $loginPath = config(
-                "auth.{$role}.login"
-            );
+            $loginPath = $this->app
+                ->config()
+                ->get(
+                    "auth.{$role}.login"
+                );
 
             if (!$loginPath) {
                 throw new MiddlewareException(

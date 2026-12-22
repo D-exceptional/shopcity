@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Api;
 
-use App\Core\Result;
 use App\Events\Checkout\Checkout;
 use App\Events\EventDispatcher;
 use App\Database\Database;

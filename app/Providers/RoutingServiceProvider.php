@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Core\Container;
 use App\Routing\Router;
 use App\Routing\RouteLoader;
 use App\Routing\UrlGenerator;
@@ -47,9 +46,9 @@ class RoutingServiceProvider extends ServiceProvider
         $this->container()
             ->singleton(
                 UrlGenerator::class,
-                fn (Container $container) =>
+                fn () =>
                     new UrlGenerator(
-                        $container->get(Router::class)
+                        $this->container()->get(Router::class)
                     )
             );
     }

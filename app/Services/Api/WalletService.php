@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Api;
 
-use App\Core\Result;
 use App\Events\Wallet\RequestPlaced;
 use App\Events\Wallet\TopupProcessed;
 use App\Events\Wallet\PayoutProcessed;

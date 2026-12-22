@@ -1,0 +1,29 @@
+[2026-12-22 16:46:41] PHP ERROR [2]: Trying to access array offset on null in /var/www/resources/views/public/store.php on line 32
+[22-Dec-2026 16:46:41 UTC] PHP Warning:  Trying to access array offset on null in /var/www/resources/views/public/store.php on line 32
+[2026-12-22 16:46:41] PHP ERROR [2]: Trying to access array offset on null in /var/www/resources/views/public/store.php on line 35
+[22-Dec-2026 16:46:41 UTC] PHP Warning:  Trying to access array offset on null in /var/www/resources/views/public/store.php on line 35
+[2026-12-22 16:46:41] PHP ERROR [2]: Trying to access array offset on null in /var/www/resources/views/public/store.php on line 39
+[22-Dec-2026 16:46:41 UTC] PHP Warning:  Trying to access array offset on null in /var/www/resources/views/public/store.php on line 39
+[2026-12-22 16:46:41] PHP ERROR [2]: Trying to access array offset on null in /var/www/resources/views/public/store.php on line 39
+[22-Dec-2026 16:46:41 UTC] PHP Warning:  Trying to access array offset on null in /var/www/resources/views/public/store.php on line 39
+[2026-12-22 16:46:41] UNCAUGHT EXCEPTION: htmlspecialchars(): Argument #1 ($string) must be of type string, null given in /var/www/resources/views/public/store.php on line 39
+#0 /var/www/resources/views/public/store.php(39): htmlspecialchars(NULL)
+#1 /var/www/app/Core/View.php(82): require('/var/www/resour...')
+#2 /var/www/app/Http/Response.php(200): App\Core\View->render('public/store', Array)
+#3 /var/www/app/Http/Controllers/Web/HomeController.php(194): App\Http\Response->view('public.store', Array)
+#4 [internal function]: App\Http\Controllers\Web\HomeController->store(Object(App\Http\Request))
+#5 /var/www/app/Core/Container.php(364): ReflectionMethod->invokeArgs(Object(App\Http\Controllers\Web\HomeController), Array)
+#6 /var/www/app/Routing/Router.php(552): App\Core\Container->call(Array, Array)
+#7 /var/www/app/Http/Middlewares/RateLimitMiddleware.php(80): App\Routing\Router->App\Routing\{closure}(Object(App\Http\Request))
+#8 [internal function]: App\Http\Middlewares\RateLimitMiddleware->handle(Object(App\Http\Request), Object(Closure), Array)
+#9 /var/www/app/Core/Container.php(364): ReflectionMethod->invokeArgs(Object(App\Http\Middlewares\RateLimitMiddleware), Array)
+#10 /var/www/app/Routing/Router.php(587): App\Core\Container->call(Array, Array)
+#11 /var/www/app/Http/Middlewares/SessionMiddleware.php(34): App\Routing\Router->App\Routing\{closure}(Object(App\Http\Request))
+#12 [internal function]: App\Http\Middlewares\SessionMiddleware->handle(Object(App\Http\Request), Object(Closure), Array)
+#13 /var/www/app/Core/Container.php(364): ReflectionMethod->invokeArgs(Object(App\Http\Middlewares\SessionMiddleware), Array)
+#14 /var/www/app/Routing/Router.php(587): App\Core\Container->call(Array, Array)
+#15 /var/www/app/Routing/Router.php(598): App\Routing\Router->App\Routing\{closure}(Object(App\Http\Request))
+#16 /var/www/app/Routing/Router.php(691): App\Routing\Router->runRoute(Object(App\Routing\Route), Array, Object(App\Http\Request))
+#17 /var/www/app/Core/Application.php(275): App\Routing\Router->dispatch(Object(App\Http\Request))
+#18 /var/www/public/index.php(34): App\Core\Application->handle()
+#19 {main}

@@ -6,7 +6,6 @@ namespace App\Services\Api;
 
 use Predis\Client;
 
-use App\Core\Result;
 use App\Core\Redis;
 use App\Events\User\UserRegistered;
 use App\Events\User\ProfileUpdated;

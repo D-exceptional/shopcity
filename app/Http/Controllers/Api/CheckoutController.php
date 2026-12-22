@@ -6,12 +6,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Services\Api\Result;
 use App\Services\Api\CheckoutService;
 
 class CheckoutController extends Controller
 {
     public function __construct(
-        protected Response $response, 
+        protected Response $response,
         protected CheckoutService $service
     ) {}
 
@@ -28,6 +29,19 @@ class CheckoutController extends Controller
 
         $result = $this->service->processCheckout($subtotal, $tax, $discount, $shipping, $total, $address, $items, $user);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
+    }
+
+    /**
+     * Helper method to respond with a JSON response based on the Result object.
+     */
+    private function respond(
+        Result $result
+    ): Response {
+
+        return $this->response->json(
+            $result->toArray(), 
+            $result->status()
+        );
     }
 }

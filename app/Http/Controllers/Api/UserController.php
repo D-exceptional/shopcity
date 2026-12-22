@@ -6,12 +6,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Services\Api\Result;
 use App\Services\Api\UserService;
 
 class UserController extends Controller
 {
     public function __construct(
-        protected Response $response, 
+        protected Response $response,
         protected UserService $service
     ) {}
 
@@ -47,7 +48,7 @@ class UserController extends Controller
             $file
         );
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function login(Request $request): Response
@@ -56,7 +57,7 @@ class UserController extends Controller
         $password = $request->input('password');
         $result = $this->service->login($email, $password);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function otp(Request $request): Response
@@ -64,7 +65,7 @@ class UserController extends Controller
         $email = $request->input('email');
         $result = $this->service->sendOtp($email);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function reset(Request $request): Response
@@ -74,7 +75,7 @@ class UserController extends Controller
         $otp      = $request->input('otp');
         $result = $this->service->reset($email, $password, $otp);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function update(Request $request): Response
@@ -85,7 +86,7 @@ class UserController extends Controller
         $contact   = $request->input('contact');
         $result = $this->service->update($firstname, $lastname, $contact, $userId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function social(Request $request): Response
@@ -97,7 +98,7 @@ class UserController extends Controller
         $twitter   = $request->input('twitter');
         $result = $this->service->social($facebook, $instagram, $tiktok, $twitter, $userId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     /** Update profile image */
@@ -107,7 +108,7 @@ class UserController extends Controller
         $avatar = $request->input('avatar');
         $result = $this->service->profile($avatar, $userId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     /** Update profile image */
@@ -117,7 +118,7 @@ class UserController extends Controller
         $password   = $request->input('password');
         $result = $this->service->password($password, $userId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function status(Request $request): Response
@@ -126,14 +127,14 @@ class UserController extends Controller
         $status = $request->route('status');
         $result = $this->service->status($userId, $status);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function count(Request $request): Response
     { 
         $result = $this->service->count();
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function billing(Request $request): Response
@@ -144,7 +145,7 @@ class UserController extends Controller
         $code    = $request->input('code');
         $result = $this->service->billing($address, $city, $code, $userId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function logout(Request $request): Response
@@ -152,7 +153,7 @@ class UserController extends Controller
         $role = $request->user()['role'] ?? 'customer';
         $result = $this->service->logout($role);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function contact(Request $request): Response
@@ -175,7 +176,7 @@ class UserController extends Controller
             $code
         );
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function subscribe(Request $request): Response
@@ -186,7 +187,7 @@ class UserController extends Controller
         $deviceId = $request->input('device_id');
         $result = $this->service->subscribe($token, $deviceId, $userId, $userRole);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function unsubscribe(Request $request): Response
@@ -195,7 +196,7 @@ class UserController extends Controller
         $deviceId = $request->input('device_id');
         $result = $this->service->unsubscribe($token, $deviceId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function fetch(Request $request): Response
@@ -204,7 +205,7 @@ class UserController extends Controller
         $page = (int) $request->route('page');
         $result = $this->service->fetch($role, $page);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function delete(Request $request): Response
@@ -212,7 +213,7 @@ class UserController extends Controller
         $userId = (int) $request->route('id');
         $result = $this->service->delete($userId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
     
     public function doc(Request $request): Response
@@ -220,6 +221,19 @@ class UserController extends Controller
         $userId = (int) $request->route('id');
         $result = $this->service->doc($userId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
+    }
+
+    /**
+     * Helper method to respond with a JSON response based on the Result object.
+     */
+    private function respond(
+        Result $result
+    ): Response {
+
+        return $this->response->json(
+            $result->toArray(), 
+            $result->status()
+        );
     }
 }

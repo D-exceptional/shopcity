@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Events;
 
-use App\Core\Container;
+use App\Core\Application;
 use App\Contracts\EventInterface;
 
 class EventDispatcher
@@ -15,7 +15,7 @@ class EventDispatcher
     protected array $listeners = [];
 
     public function __construct(
-        protected Container $container
+        protected Application $app
     ) {}
 
     /**
@@ -43,16 +43,18 @@ class EventDispatcher
             as $listenerClass
         ) {
 
-            $listener = $this->container->get(
+            $listener = $this->app->get(
                 $listenerClass
             );
 
-            $this->container->call(
-                [$listener, 'handle'],
-                [
-                    'event' => $event
-                ]
-            );
+            $this->app
+                ->container()
+                ->call(
+                    [$listener, 'handle'],
+                    [
+                        'event' => $event
+                    ]
+                );
         }
     }
 }

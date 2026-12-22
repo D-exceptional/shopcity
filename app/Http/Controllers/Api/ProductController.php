@@ -6,12 +6,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Services\Api\Result;
 use App\Services\Api\ProductService;
 
 class ProductController extends Controller
 {
     public function __construct(
-        protected Response $response, 
+        protected Response $response,
         protected ProductService $service
     ) {}
 
@@ -42,7 +43,7 @@ class ProductController extends Controller
             $storeId
         );
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function update(Request $request): Response
@@ -75,7 +76,7 @@ class ProductController extends Controller
             $productId
         );
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function metadata(Request $request): Response
@@ -90,7 +91,7 @@ class ProductController extends Controller
             $productId
         );
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function delete(Request $request): Response
@@ -98,7 +99,7 @@ class ProductController extends Controller
         $productId = (int) $request->route('id');
         $result = $this->service->delete($productId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     // ---------------- FETCH METHODS ----------------
@@ -109,7 +110,7 @@ class ProductController extends Controller
         $view  = $request->input('view');
         $result = $this->service->findByAll($page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findByCategory(Request $request): Response
@@ -120,7 +121,7 @@ class ProductController extends Controller
         $view     = $request->input('view');
         $result = $this->service->findByCategory($category, $page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findByStore(Request $request): Response
@@ -131,7 +132,7 @@ class ProductController extends Controller
         $view    = $request->input('view');
         $result = $this->service->findByStore($storeId, $page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findByStoreCategory(Request $request): Response
@@ -143,7 +144,7 @@ class ProductController extends Controller
         $view     = $request->input('view');
         $result = $this->service->findByStoreCategory($storeId, $category, $page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findNewArrivals(Request $request): Response
@@ -153,7 +154,7 @@ class ProductController extends Controller
         $view  = $request->input('view');
         $result = $this->service->findNewArrivals($page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findFeatured(Request $request): Response
@@ -163,7 +164,7 @@ class ProductController extends Controller
         $view  = $request->input('view');
         $result = $this->service->findFeatured($page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findTopSelling(Request $request): Response
@@ -172,7 +173,7 @@ class ProductController extends Controller
         $total = (int) $request->input('total');
         $result = $this->service->findTopSelling($page, $total);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findByPriceRange(Request $request): Response
@@ -184,7 +185,7 @@ class ProductController extends Controller
         $view  = $request->input('view');
         $result = $this->service->findByPriceRange($min, $max, $page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findByMinPrice(Request $request): Response
@@ -195,7 +196,7 @@ class ProductController extends Controller
         $view  = $request->input('view');
         $result = $this->service->findByMinPrice($min, $page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findByMaxPrice(Request $request): Response
@@ -206,7 +207,7 @@ class ProductController extends Controller
         $view  = $request->input('view');
         $result = $this->service->findByMaxPrice($max, $page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findByGroupedCategory(Request $request): Response
@@ -215,7 +216,7 @@ class ProductController extends Controller
         $total = (int) $request->input('total');
         $result = $this->service->findByGroupedCategory($page, $total);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findOne(Request $request): Response
@@ -223,7 +224,7 @@ class ProductController extends Controller
         $productId = (int) $request->route('id');
         $result = $this->service->findOne($productId);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findBySearch(Request $request): Response
@@ -234,7 +235,7 @@ class ProductController extends Controller
         $view  = $request->input('view');
         $result = $this->service->findBySearch($query, $page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function findByColor(Request $request): Response
@@ -245,7 +246,7 @@ class ProductController extends Controller
         $view  = $request->input('view');
         $result = $this->service->findByColor($color, $page, $total, $view);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
     }
 
     public function addReview(Request $request): Response
@@ -256,6 +257,19 @@ class ProductController extends Controller
         $rating    = (float) $request->input('rating');
         $result = $this->service->addReview($userId, $productId, $review, $rating);
 
-        return $this->response->json($result->toArray(), $result->status());
+        return $this->respond($result);
+    }
+
+    /**
+     * Helper method to respond with a JSON response based on the Result object.
+     */
+    private function respond(
+        Result $result
+    ): Response {
+
+        return $this->response->json(
+            $result->toArray(), 
+            $result->status()
+        );
     }
 }
