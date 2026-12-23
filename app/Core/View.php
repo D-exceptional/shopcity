@@ -43,7 +43,7 @@ class View
     ): string {
 
         // Check if views are enabled.
-        if (!$this->app->config()->get('app.display.use_views')) {
+        if (!$this->app->config()->get('app.display.view_enabled')) {
             throw new \RuntimeException('Views are disabled in the configuration.');
         }
 

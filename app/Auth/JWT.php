@@ -4,31 +4,41 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-use App\Core\Application;
 use Exception;
 
 class Jwt
 {
-    protected string $secret;
-    protected string $algo = 'sha256';
+    protected string $hashAlgo = 'sha256';
+    protected string $expectedAlg = 'HS256';
 
     public function __construct(
-        protected Application $app
+        protected string $secret,
+        protected int $defaultTtl = 7200, 
     ) {
-        $this->secret = $this->app->config()
-            ->get('jwt.secret', ''); 
+        if ($this->secret === '') {
+            throw new Exception('JWT secret is empty. Set jwt.secret in config.');
+        }
     }
 
     /**
      * Generate JWT
      */
     public function generate(
-        array $payload
+        array $payload, 
+        ?int $ttl = null
     ): string {
+        
+        $now = time();
+
+        $payload = array_merge([
+            'iat' => $now,
+            'nbf' => $now,
+            'exp' => $now + ($ttl ?? $this->defaultTtl),
+        ], $payload);
 
         $header = [
             'typ' => 'JWT',
-            'alg' => 'HS256'
+            'alg' => $this->expectedAlg,
         ];
 
         $headerEncoded = $this->base64UrlEncode(
@@ -40,20 +50,18 @@ class Jwt
         );
 
         $signature = hash_hmac(
-            $this->algo,
+            $this->hashAlgo,
             "$headerEncoded.$payloadEncoded",
             $this->secret,
             true
         );
 
-        $signatureEncoded = $this->base64UrlEncode(
-            $signature
-        );
+        $signatureEncoded = $this->base64UrlEncode($signature);
 
         return implode('.', [
             $headerEncoded,
             $payloadEncoded,
-            $signatureEncoded
+            $signatureEncoded,
         ]);
     }
 
@@ -67,56 +75,91 @@ class Jwt
         $parts = explode('.', $token);
 
         if (count($parts) !== 3) {
-            throw new Exception('Invalid token');
+            throw new Exception('Invalid token format');
         }
 
-        [$header, $payload, $signature] = $parts;
+        [$headerEncoded, $payloadEncoded, $signatureEncoded] = $parts;
 
+        // 1. Check header alg - prevents alg:none attack
+        $headerData = json_decode(
+            $this->base64UrlDecode($headerEncoded),
+            true
+        );
+
+        if (!is_array($headerData) || ($headerData['alg'] ?? null) !== $this->expectedAlg) {
+            throw new Exception('Invalid algorithm');
+        }
+
+        // 2. Check signature with constant-time compare
         $validSignature = $this->base64UrlEncode(
             hash_hmac(
-                $this->algo,
-                "$header.$payload",
+                $this->hashAlgo,
+                "$headerEncoded.$payloadEncoded",
                 $this->secret,
                 true
             )
         );
 
-        if (!hash_equals($validSignature, $signature)) {
+        if (!hash_equals($validSignature, $signatureEncoded)) {
             throw new Exception('Invalid signature');
         }
 
+        // 3. Decode payload
         $payloadData = json_decode(
-            $this->base64UrlDecode($payload),
+            $this->base64UrlDecode($payloadEncoded),
             true
         );
 
-        if (!$payloadData) {
+        if (!is_array($payloadData)) {
             throw new Exception('Invalid payload');
         }
 
-        // Check expiration
-        if (
-            isset($payloadData['exp']) &&
-            time() > $payloadData['exp']
-        ) {
+        // 4. Check nbf - not before
+        if (isset($payloadData['nbf']) && time() < $payloadData['nbf']) {
+            throw new Exception('Token not yet valid');
+        }
+
+        // 5. Check exp - expired
+        if (isset($payloadData['exp']) && time() >= $payloadData['exp']) {
             throw new Exception('Token expired');
         }
 
         return $payloadData;
     }
 
-    protected function base64UrlEncode(string $data): string
-    {
+    /**
+     * Helpers for encoding and decoding data
+     */
+    protected function base64UrlEncode(
+        string $data
+    ): string {
+
         return rtrim(
             strtr(base64_encode($data), '+/', '-_'),
             '='
         );
     }
 
-    protected function base64UrlDecode(string $data): string
-    {
-        return base64_decode(
-            strtr($data, '-_', '+/')
+    protected function base64UrlDecode(
+        string $data
+    ): string {
+
+        // Add back padding that was removed in encode
+        $remainder = strlen($data) % 4;
+
+        if ($remainder) {
+            $data .= str_repeat('=', 4 - $remainder);
+        }
+
+        $decoded = base64_decode(
+            strtr($data, '-_', '+/'),
+            true
         );
+
+        if ($decoded === false) {
+            throw new Exception('Invalid base64 in token');
+        }
+
+        return $decoded;
     }
 }

@@ -8,7 +8,7 @@ use App\Core\Application;
 use App\Redis\Redis;
 use App\Redis\RedisStore;
 use App\Contracts\SessionInterface;
-use App\Auth\JWT;
+use App\Auth\Jwt;
 
 class RedisDriver extends RedisStore implements SessionInterface
 {
@@ -19,14 +19,14 @@ class RedisDriver extends RedisStore implements SessionInterface
     public function __construct(
         protected Application $app,
         Redis $redis,
-        protected JWT $jwt
+        protected Jwt $jwt
     ) {
         parent::__construct(
             $redis->session()
         );
 
         $this->jwtExpireAt = $this->app->config()
-            ->get('jwt.expire_at', '');
+            ->get('jwt.ttl');
     }
 
     public function start(): void

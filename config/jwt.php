@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 return [
     
-    'secret'    => env('JWT_SECRET', ''),
+    'secret' => env('JWT_SECRET', ''),
 
-    'expire_at' => (int) env('JWT_EXPIRE_AT', 7200),
+    'ttl' => (int) env('JWT_TTL', 7200),
+
+    'refresh_ttl' => (int) env('JWT_REFRESH_TTL', 86400 * 7), // 7 days
     
 ];

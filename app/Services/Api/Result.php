@@ -47,6 +47,16 @@ final class Result
         );
     }
 
+    /*
+    * Helpers to access the properties of the Result object.
+    */
+    public function add(
+        string $key, 
+        mixed $value
+    ): void {
+        $this->data[$key] = $value;
+    }
+    
     public function ok(): bool
     {
         return $this->ok;

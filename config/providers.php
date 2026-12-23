@@ -12,6 +12,8 @@ return [
 
     'providers' => [
 
+        App\Providers\AuthServiceProvider::class,
+
         App\Providers\RequestServiceProvider::class,
 
         App\Providers\ExceptionServiceProvider::class,

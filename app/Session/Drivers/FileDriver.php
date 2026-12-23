@@ -6,7 +6,7 @@ namespace App\Session\Drivers;
 
 use App\Core\Application;
 use App\Contracts\SessionInterface;
-use App\Auth\JWT;
+use App\Auth\Jwt;
 
 class FileDriver implements SessionInterface
 {
@@ -14,10 +14,10 @@ class FileDriver implements SessionInterface
 
     public function __construct(
         protected Application $app,
-        protected JWT $jwt
+        protected Jwt $jwt
     ) {
         $this->jwtExpireAt = $this->app->config()
-            ->get('jwt.expire_at', '');
+            ->get('jwt.ttl');
     }
 
     public function start(): void
