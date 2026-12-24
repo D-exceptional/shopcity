@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Core\Application;
 use App\Core\Container;
+use App\Core\LogManager;
 use App\Routing\UrlGenerator;
 
 if (!function_exists('app')) {
@@ -59,6 +60,23 @@ if (!function_exists('route')) {
                 $name,
                 $parameters
             );
+    }
+}
+
+/**
+ * -----------------------------------------
+ * Logger helper
+ * -----------------------------------------
+ */
+if (!function_exists('logger')) {
+
+    /**
+     * Get logger class
+     */
+    function logger(): LogManager
+    {
+        return app()
+            ->get(LogManager::class);
     }
 }
 

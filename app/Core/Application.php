@@ -53,7 +53,7 @@ class Application
         protected string $path, 
         protected Container $container,
         protected LogManager $logger,
-        bool $bootStatus = true
+        protected bool $bootStatus = true
     ) {
         $this->basePath = rtrim($path, '/');
         $this->bootProviders = $bootStatus;
@@ -113,7 +113,8 @@ class Application
         string $resource
     ): mixed {
 
-        return $this->container->get($resource);
+        return $this->container
+            ->get($resource);
     }
 
     /**
@@ -158,7 +159,8 @@ class Application
         string $path = ''
     ): string {
         
-        return $this->basePath . ($path ? '/' . ltrim($path, '/') : '');
+        return $this->basePath 
+            . ($path ? '/' . ltrim($path, '/') : '');
     }
 
     /*
@@ -189,7 +191,10 @@ class Application
     {
         $this->config = new Config();
 
-        $this->config->load($this->basePath('/config'));
+        $this->config
+            ->load(
+                $this->basePath('/config')
+            );
 
         $this->container->instance(Config::class, $this->config);
     }
@@ -227,6 +232,15 @@ class Application
         array $providers
     ): void {
 
+        if (empty($providers)) {
+
+            $this->logger
+                ->channel('provider')
+                ->error('No service provider available to register');
+
+            return;
+        }
+
         foreach ($providers as $provider) {
             $this->registerProvider($provider);
         }
@@ -251,7 +265,9 @@ class Application
             return;
         }
 
-        $this->logger->channel('application')->info('Application booting...');
+        $this->logger
+            ->channel('application')
+            ->info('Application booting...');
 
         $this->booted = true;
 
@@ -259,7 +275,8 @@ class Application
 
         $this->loadConfiguration();
 
-        $providers = $this->config->get('providers.providers', []);
+        $providers = $this->config
+            ->get('providers.providers', []);
 
         $this->registerProviders($providers);
 
@@ -267,7 +284,9 @@ class Application
             $this->bootProviders();
         }
 
-        $this->logger->channel('application')->info('Application booting completed.');
+        $this->logger
+            ->channel('application')
+            ->info('Application booting completed.');
     }
 
     /**

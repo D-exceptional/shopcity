@@ -18,6 +18,7 @@ define('BASE_PATH',
 |--------------------------------------------------------------------------
 */
 
+use App\Core\LogManager;
 use App\Routing\Router;
 
 /*
@@ -30,20 +31,46 @@ $app = require_once BASE_PATH . '/bootstrap/console.php';
 
 /*
 |--------------------------------------------------------------------------
-| Resolve Router
+| Resolve Logger & Router
 |--------------------------------------------------------------------------
 */
 
+$logger = $app->get(LogManager::class);
 $router = $app->get(Router::class);
+
+/*
+|--------------------------------------------------------------------------
+| Load Route Config
+|--------------------------------------------------------------------------
+*/
+
+$routeConfig = $app->config()
+    ->get('router');
+
+/*
+|--------------------------------------------------------------------------
+| Check Caching Configuration
+|--------------------------------------------------------------------------
+*/
+
+if ($routeConfig['cache'] === false) {
+
+    $logger->channel('router')
+        ->error('Route caching disabled in the configuration', [
+            'fix' => 'Go to `/config/router.php`, set cache to `true` and try again.'
+        ]);
+
+    echo "Route caching is currently disabled in the configuration and therefore, this process cannot continue. \n";
+
+    exit;
+}
 
 /*
 |--------------------------------------------------------------------------
 | Load Route Collections
 |--------------------------------------------------------------------------
 */
-
-$routeCollections = $app->config()
-    ->get('router.collections', ['api', 'web']);
+$routeCollections = $routeConfig['collections'] ?? ['api', 'web'];
 
 $totalCollections = 0;
 
@@ -52,6 +79,12 @@ foreach ($routeCollections as $collection) {
     $file = BASE_PATH . "/routes/{$collection}.php";
 
     if (!file_exists($file)) {
+
+        $logger->channel('router')
+            ->info('Route file missing for cache operation', [
+                'file' => $file,
+                'fix' => "Go to `/routes` and check if `{$collection}.php` exists."
+            ]);
 
         echo "Skipping missing route file: {$collection}.php\n";
 
