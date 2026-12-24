@@ -8,6 +8,11 @@ use App\Core\Container;
 use App\Core\LogManager;
 use App\Routing\UrlGenerator;
 
+/**
+ * -----------------------------------------
+ * Application helper
+ * -----------------------------------------
+ */
 if (!function_exists('app')) {
 
     function app(): Application
@@ -16,6 +21,11 @@ if (!function_exists('app')) {
     }
 }
 
+/**
+ * -----------------------------------------
+ * Container helper
+ * -----------------------------------------
+ */
 if (!function_exists('container')) {
 
     function container(): Container
@@ -25,6 +35,11 @@ if (!function_exists('container')) {
     }
 }
 
+/**
+ * -----------------------------------------
+ * Config helper
+ * -----------------------------------------
+ */
 if (!function_exists('config')) {
 
     function config(
@@ -37,7 +52,6 @@ if (!function_exists('config')) {
             ->get($key, $default);
     }
 }
-
 
 /**
  * -----------------------------------------
