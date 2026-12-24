@@ -19,4 +19,6 @@ return [
         'secure' => true,   // Use HTTPS URLs by default
         
     ],
+
+    'pem_file' => storage_path('/cacert.pem'),
 ];

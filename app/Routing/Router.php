@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Routing;
 
 use App\Core\Application;
+use App\Core\LogManager;
 use App\Exceptions\DuplicateRouteException;
 use App\Exceptions\DuplicateRouteNameException;
 use App\Exceptions\InvalidRoutePatternException;
@@ -47,7 +48,8 @@ class Router
     // =========================================
 
     public function __construct(
-        protected Application $app
+        protected Application $app,
+        protected LogManager $logger,
     ) {}
 
 
@@ -611,6 +613,13 @@ class Router
 
         $method = $request->method();
 
+        $this->logger
+            ->channel('router')
+            ->info('Dispatching request', [
+                'uri' => $uri,
+                'method' => $method,
+            ]);
+
         $collection = $this->resolveCollection(
             $uri
         );
@@ -724,9 +733,12 @@ class Router
             (env('APP_DEBUG') ?? 'false')
             === 'true'
         ) {
-            $this->writeLog(
-                "Route not found: {$uri}"
-            );
+
+            $this->logger
+                ->channel('router')
+                ->error('Route not found', [
+                    'route' => $uri,
+                ]);
         }
 
         throw new RouteNotFoundException(
@@ -809,47 +821,6 @@ class Router
 
         return array_values(
             array_unique($methods)
-        );
-    }
-
-
-    // =========================================
-    // DEBUG LOGGING
-    // =========================================
-
-    private function writeLog(
-        mixed $data
-    ): void {
-
-        $timestamp = date(
-            'Y-m-d H:i:s'
-        );
-
-        $message = is_array($data)
-            ? json_encode(
-                $data,
-                JSON_PRETTY_PRINT
-            )
-            : (string) $data;
-
-        $logFile = dirname(
-            __DIR__,
-            2
-        ) . '/storage/logs/router.log';
-
-        if (!is_dir(dirname($logFile))) {
-            mkdir(
-                dirname($logFile),
-                0755,
-                true
-            );
-        }
-
-        @file_put_contents(
-            $logFile,
-            "[{$timestamp}] {$message}"
-            . PHP_EOL,
-            FILE_APPEND | LOCK_EX
         );
     }
 }

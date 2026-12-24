@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-use App\Auth\JWT;
+use App\Auth\Jwt;
 
 class AuthManager
 {
     public function __construct(
-       protected JWT $jwt
+       protected Jwt $jwt
     ) {}
 
     public function boot(

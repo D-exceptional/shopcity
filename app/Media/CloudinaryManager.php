@@ -4,20 +4,26 @@ declare(strict_types=1);
 
 namespace App\Media;
 
+use App\Core\Application;
+use App\Core\LogManager;
 use Cloudinary\Cloudinary;
 
 class CloudinaryManager
 {
     protected Cloudinary $cloudinary;
     protected bool $isLocal;
-    protected string $logFile;
+    protected array $config = [];
     protected string $pemFile;
 
-    public function __construct()
-    {
-        $config = config('cloudinary');
+    public function __construct(
+        protected Application $app,
+        protected LogManager $logger,
+    ) {
+        $this->config = $this->app
+            ->config()
+            ->get('cloudinary');
 
-        $this->cloudinary = new Cloudinary($config);
+        $this->cloudinary = new Cloudinary($this->config);
 
         $this->initialize();
     }
@@ -35,22 +41,17 @@ class CloudinaryManager
             )
             || PHP_SAPI === 'cli';
 
-        $this->logFile =
-            dirname(__DIR__, 2) .
-            '/storage/logs/media.log';
+        $this->pemFile = $this->config['pem_file'];
 
-        $this->pemFile =
-            dirname(__DIR__, 2) .
-            '/storage/cacert.pem';
-
-        $this->writeLog(
-            "CloudinaryManager initialized. Log file: {$this->logFile}"
-        );
+        $this->logger
+            ->channel('media')
+            ->info('CloudinaryManager initialized');
 
         if (!file_exists($this->pemFile)) {
-            $this->writeLog(
-                "PEM file not found at {$this->pemFile}"
-            );
+
+            $this->logger
+                ->channel('media')
+                ->warning("PEM file not found at {$this->pemFile}");
         }
     }
 
@@ -164,17 +165,22 @@ class CloudinaryManager
         string $url
     ): void {
 
-        $this->writeLog(
-            "Deleting: {$url}"
-        );
+        $this->logger
+            ->channel('media')
+            ->info('Deleting file...', [
+                'file' => $url
+            ]);
 
         $resourceType = $this->detect($url);
         $publicId     = $this->extract($url);
 
         if ($publicId === '') {
-            $this->writeLog(
-                "Invalid public_id from URL: {$url}"
-            );
+
+            $this->logger
+                ->channel('media')
+                ->error('Invalid public_id from url', [
+                    'file' => $url
+                ]);
 
             throw new \RuntimeException(
                 'Unable to extract Cloudinary public ID from URL.'
@@ -195,9 +201,12 @@ class CloudinaryManager
             ];
         } else {
             if (!file_exists($this->pemFile)) {
-                $this->writeLog(
-                    "SSL certificate missing: {$this->pemFile}"
-                );
+
+                $this->logger
+                    ->channel('media')
+                    ->error('SSL certificate missing', [
+                        'file' => $this->pemFile
+                    ]);
 
                 throw new \RuntimeException(
                     'SSL certificate not found.'
@@ -216,31 +225,38 @@ class CloudinaryManager
                 ->uploadApi()
                 ->destroy($publicId, $options);
 
-            $this->writeLog(
-                "Delete result: " .
-                json_encode($result)
-            );
+            $this->logger
+                ->channel('media')
+                ->info('Delete operation completed', [
+                    'result' => $result
+                ]);
 
             if (
                 ($result['result'] ?? null) === 'ok'
             ) {
-                $this->writeLog(
-                    "File deleted successfully: {$publicId}"
-                );
+
+                $this->logger
+                    ->channel('media')
+                    ->info("File deleted successfully", [
+                        'file' => $publicId
+                    ]);
 
                 return;
             }
 
-            $this->writeLog(
-                "File deletion not confirmed: " .
-                json_encode($result)
-            );
+            $this->logger
+                ->channel('media')
+                ->info('File deletion inconclusive', [
+                    'result' => $result
+                ]);
 
         } catch (\Throwable $e) {
-            $this->writeLog(
-                "Error deleting {$publicId}: " .
-                $e->getMessage()
-            );
+
+            $this->logger
+                ->channel('media')
+                ->error("Error deleting media: {$publicId}", [
+                    'details' => $e->getMessage()
+                ]);
 
             throw $e;
         }
@@ -263,9 +279,12 @@ class CloudinaryManager
             $publicId = $this->extract($url);
 
             if ($publicId === '') {
-                $this->writeLog(
-                    "Unable to extract public ID: {$url}"
-                );
+
+                $this->logger
+                    ->channel('media')
+                    ->warning("Unable to extract public ID", [
+                        'file' => $url
+                    ]);
 
                 continue;
             }
@@ -311,41 +330,10 @@ class CloudinaryManager
             }
         }
 
-        $this->writeLog(
-            "Cloudinary bulk delete operation results: " .
-            json_encode($results)
-        );
-    }
-
-    // =========================================
-    // WRITE MEDIA LOG
-    // =========================================
-    private function writeLog(
-        mixed $data
-    ): void {
-
-        $timestamp = date('Y-m-d H:i:s');
-
-        $message = is_array($data)
-            ? json_encode($data, JSON_PRETTY_PRINT)
-            : (string) $data;
-
-        $directory = dirname($this->logFile);
-
-        if (!is_dir($directory)) {
-            mkdir($directory, 0777, true);
-        }
-
-        $result = file_put_contents(
-            $this->logFile,
-            "[{$timestamp}] {$message}" . PHP_EOL,
-            FILE_APPEND | LOCK_EX
-        );
-
-        if ($result === false) {
-            throw new \RuntimeException(
-                "Unable to write Cloudinary log: {$this->logFile}"
-            );
-        }
+        $this->logger
+            ->channel('media')
+            ->warning("Cloudinary bulk delete operation completed", [
+                'result' => $results
+            ]);
     }
 }

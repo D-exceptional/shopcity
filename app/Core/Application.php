@@ -17,11 +17,6 @@ class Application
     protected static self $instance;
 
     /**
-     * Service container.
-     */
-    protected Container $container;
-
-    /**
      * Configuration repository.
      */
     protected Config $config;
@@ -55,12 +50,12 @@ class Application
      * Create the application.
      */
     public function __construct(
-        string $path, 
+        protected string $path, 
+        protected Container $container,
+        protected LogManager $logger,
         bool $bootStatus = true
     ) {
         $this->basePath = rtrim($path, '/');
-
-        $this->container = new Container();
         $this->bootProviders = $bootStatus;
 
         /*
@@ -78,6 +73,13 @@ class Application
         |--------------------------------------------------------------------------
         */
         $this->container->instance(Container::class, $this->container);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Register the log manager
+        |--------------------------------------------------------------------------
+        */
+        $this->container->instance(LogManager::class, $this->logger);
     }
 
     /**
@@ -107,8 +109,10 @@ class Application
     /**
      * Get resource from the container.
      */
-    public function get(string $resource): mixed
-    {
+    public function get(
+        string $resource
+    ): mixed {
+
         return $this->container->get($resource);
     }
 
@@ -126,8 +130,10 @@ class Application
     /**
      * Allow tests to inject a fake request
      */
-    public function setRequest(Request $request): void
-    {
+    public function setRequest(
+        Request $request
+    ): void {
+
         $this->request = $request;
         $this->container->instance(Request::class, $request);
     }
@@ -148,8 +154,10 @@ class Application
     /**
      * Build base paths for the application resources.
      */
-    public function basePath(string $path = ''): string
-    {
+    public function basePath(
+        string $path = ''
+    ): string {
+        
         return $this->basePath . ($path ? '/' . ltrim($path, '/') : '');
     }
 
@@ -243,6 +251,8 @@ class Application
             return;
         }
 
+        $this->logger->channel('application')->info('Application booting...');
+
         $this->booted = true;
 
         $this->loadEnvironment();
@@ -256,6 +266,8 @@ class Application
         if ($this->bootProviders) {
             $this->bootProviders();
         }
+
+        $this->logger->channel('application')->info('Application booting completed.');
     }
 
     /**

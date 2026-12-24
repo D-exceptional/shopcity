@@ -55,3 +55,20 @@ if (!function_exists('storage_path')) {
             ($path ? DIRECTORY_SEPARATOR . $path : '');
     }
 }
+
+/**
+ * -----------------------------------------
+ * Log path helper
+ * -----------------------------------------
+ */
+if (!function_exists('log_path')) {
+
+    function log_path(
+        string $path = ''
+    ): string {
+
+        return base_path('storage/logs') .
+            ($path ? DIRECTORY_SEPARATOR . $path : '');
+    }
+}
+

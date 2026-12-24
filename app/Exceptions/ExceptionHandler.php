@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 use App\Core\Application;
+use App\Core\LogManager;
 use App\Http\Request;
 use App\Http\Response;
 use App\Http\ResponseEmitter;
@@ -14,6 +15,7 @@ class ExceptionHandler
 {
     public function __construct(
         protected Application $app,
+        protected LogManager $logger,
         protected Request $request,
         protected Response $response,
         protected ResponseEmitter $emitter,
@@ -148,15 +150,17 @@ class ExceptionHandler
             return;
         }
 
-        $this->writeLog(
-            sprintf(
-                "UNCAUGHT EXCEPTION: %s in %s on line %d\n%s",
-                $exception->getMessage(),
-                $exception->getFile(),
-                $exception->getLine(),
-                $exception->getTraceAsString()
-            )
-        );
+        $this->logger
+            ->channel('application')
+            ->debug(
+                sprintf(
+                    "UNCAUGHT EXCEPTION: %s in %s on line %d\n%s",
+                    $exception->getMessage(),
+                    $exception->getFile(),
+                    $exception->getLine(),
+                    $exception->getTraceAsString()
+                )
+            );
     }
 
     /**
@@ -462,36 +466,16 @@ class ExceptionHandler
         int $line
     ): void {
 
-        $this->writeLog(
-            sprintf(
-                "PHP ERROR [%d]: %s in %s on line %d",
-                $errno,
-                $message,
-                $file,
-                $line
-            )
-        );
-    }
-
-    /**
-     * Write a message to the exception log.
-     */
-    protected function writeLog(
-        string $message
-    ): void {
-
-        $time = date('Y-m-d H:i:s');
-
-        $formatted = sprintf(
-            "[%s] %s\n",
-            $time,
-            $message
-        );
-
-        error_log(
-            $formatted,
-            3,
-            $this->logFile
-        );
+        $this->logger
+            ->channel('application')
+            ->debug(
+                sprintf(
+                    "PHP ERROR [%d]: %s in %s on line %d",
+                    $errno,
+                    $message,
+                    $file,
+                    $line
+                )
+            );
     }
 }

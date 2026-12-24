@@ -25,5 +25,7 @@ return [
     'client_x509_cert_url'  => env('FIREBASE_CLIENT_CERT_URL', ''),
 
     'universe_domain' => env('FIREBASE_UNIVERSE_DOMAIN', ''),
+
+    'token_cache' => storage_path('/framework/cache/fcm-token-cache.json'),
     
 ];

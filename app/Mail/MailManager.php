@@ -7,6 +7,8 @@ namespace App\Mail;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
+use App\Core\Application;
+use App\Core\LogManager;
 use App\Models\Mail;
 use App\Models\Notification;
 
@@ -15,30 +17,16 @@ class MailManager
     protected array $smtpConfig = [];
 
     public function __construct(
+        protected Application $app,
+        protected LogManager $logger,
         protected Mail $mailModel,
         protected Notification $notificationModel
     ) {
-        $this->smtpConfig = config('mail');
+        $this->smtpConfig = $this->app
+            ->config()
+            ->get('mail');
 
         date_default_timezone_set('Africa/Lagos');
-    }
-
-    // =====================================================
-    // STANDARDIZED RESPONSE FORMAT
-    // =====================================================
-    private function report(
-        bool $success,
-        string $message,
-        string $code = 'OK',
-        array $context = []
-    ): array {
-
-        return [
-            'success' => $success,
-            'code'    => $code,
-            'message' => $message,
-            'context' => $context
-        ];
     }
 
     // =====================================================
@@ -107,14 +95,12 @@ class MailManager
         // Validate email
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
-            $error = $this->report(
-                false,
-                'Invalid email address',
-                'INVALID_EMAIL',
-                ['email' => $email]
-            );
-
-            $this->writeLog($error);
+            $this->logger
+                ->channel('mail')
+                ->error('Invalid email address', [
+                    'code' => 'INVALID_EMAIL',
+                    'context' => ['email' => $email],
+                ]);
 
             throw new \RuntimeException(
                 "Invalid email address: {$email}"
@@ -139,34 +125,35 @@ class MailManager
                 ['email' => $email]
             );
 
-            $this->writeLog($response);
+            $this->logger
+                ->channel('mail')
+                ->info($response['message'], [
+                    'code' => $response['code'],
+                    'context' => $response['context'],
+                ]);
 
             return $response;
 
         } catch (Exception $e) {
 
-            $error = $this->report(
-                false,
-                $e->getMessage(),
-                'SMTP_ERROR',
-                ['email' => $email]
-            );
-
-            $this->writeLog($error);
+            $this->logger
+                ->channel('mail')
+                ->error($e->getMessage(), [
+                    'code' => 'SMTP_ERROR',
+                    'context' => ['email' => $email],
+                ]);
 
             // Allow QueueWorker to handle retry/failure
             throw $e;
 
         } catch (\Throwable $e) {
 
-            $error = $this->report(
-                false,
-                $e->getMessage(),
-                'SYSTEM_ERROR',
-                ['email' => $email]
-            );
-
-            $this->writeLog($error);
+            $this->logger
+                ->channel('mail')
+                ->error($e->getMessage(), [
+                    'code' => 'SYSTEM_ERROR',
+                    'context' => ['email' => $email],
+                ]);
 
             // Allow QueueWorker to handle retry/failure
             throw $e;
@@ -215,38 +202,35 @@ class MailManager
                 ]
             );
 
-            $this->writeLog($response);
+            $this->logger
+                ->channel('mail')
+                ->error($response['message'], [
+                    'code' => $response['code'],
+                    'context' => $response['context'],
+                ]);
 
             return $response;
 
         } catch (Exception $e) {
 
-            $error = $this->report(
-                false,
-                $e->getMessage(),
-                'SMTP_ERROR',
-                [
-                    'email' => $payload['mail_receiver']
-                ]
-            );
-
-            $this->writeLog($error);
+            $this->logger
+                ->channel('mail')
+                ->error($e->getMessage(), [
+                    'code' => 'SMTP_ERROR',
+                    'context' => ['email' => $payload['mail_receiver']],
+                ]);
 
             // Allow QueueWorker to handle retry/failure
             throw $e;
 
         } catch (\Throwable $e) {
 
-            $error = $this->report(
-                false,
-                $e->getMessage(),
-                'SYSTEM_ERROR',
-                [
-                    'email' => $payload['mail_receiver']
-                ]
-            );
-
-            $this->writeLog($error);
+            $this->logger
+                ->channel('mail')
+                ->error($e->getMessage(), [
+                    'code' => 'SYSTEM_ERROR',
+                    'context' => ['email' => $payload['mail_receiver']],
+                ]);
 
             // Allow QueueWorker to handle retry/failure
             throw $e;
@@ -268,13 +252,12 @@ class MailManager
 
         if (count($recipients) === 0) {
 
-            $errors[] = [
-                'type'    => 'SYSTEM_ERROR',
-                'email'   => null,
-                'message' => 'No recipients found'
-            ];
-
-            $this->writeLog($errors);
+            $this->logger
+                ->channel('mail')
+                ->info('No recipients found', [
+                    'code' => 'NO_RECIPIENTS',
+                    'context' => ['emails' => []],
+                ]);
 
             throw new \RuntimeException(
                 "No recipients found for this batch mailing process."
@@ -337,23 +320,20 @@ class MailManager
                 // -----------------------------------------
                 try {
 
-                    if ($type === 'Text') {
-
-                        $this->sendSimpleMail(
+                    $result = $type === 'Text' 
+                        ? $this->sendSimpleMail(
                             $payload['mail_subject'],
                             $payload['mail_receiver'],
                             $payload['mail_message']
-                        );
-
-                    } else {
-
-                        $this->sendAdvancedMail(
+                        )
+                        : $this->sendAdvancedMail(
                             $payload,
                             $hasAttachment
                         );
-                    }
 
-                    $successful++;
+                    if ($result['success'] === true) {
+                        $successful++;
+                    }
 
                 } catch (\Throwable $e) {
 
@@ -397,41 +377,29 @@ class MailManager
             'errors' => $errors
         ];
 
-        $this->writeLog($response);
+        $this->logger
+            ->channel('mail')
+            ->info($response['message'], [
+                'summary' => $response['summary'],
+                'errors' => $response['errors'],
+            ]);
     }
 
     // =====================================================
-    // LOG MAIL ERRORS
+    // STANDARDIZED RESPONSE FORMAT
     // =====================================================
-    private function writeLog(
-        mixed $data
-    ): void {
+    private function report(
+        bool $success,
+        string $message,
+        string $code = 'OK',
+        array $context = []
+    ): array {
 
-        $timestamp = date('Y-m-d H:i:s');
-
-        $message = is_array($data)
-            ? json_encode($data, JSON_PRETTY_PRINT)
-            : (string) $data;
-
-        $logFile = dirname(__DIR__, 2)
-            . '/storage/logs/mail.log';
-
-        $directory = dirname($logFile);
-
-        if (!is_dir($directory)) {
-            mkdir($directory, 0777, true);
-        }
-
-        $result = file_put_contents(
-            $logFile,
-            "[{$timestamp}] {$message}" . PHP_EOL,
-            FILE_APPEND | LOCK_EX
-        );
-
-        if ($result === false) {
-            throw new \RuntimeException(
-                "Unable to write mailer log: {$logFile}"
-            );
-        }
+        return [
+            'success' => $success,
+            'message' => $message,
+            'code'    => $code,
+            'context' => $context
+        ];
     }
 }

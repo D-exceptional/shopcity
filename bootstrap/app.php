@@ -21,19 +21,28 @@ require_once BASE_PATH . '/vendor/autoload.php';
 require_once BASE_PATH . '/bootstrap/default.php';
 
 // ------------------------------------
-// IMPORT APPLICATION CLASS
+// LOAD LOGGING CONFIG
 // ------------------------------------
-use App\Core\Application;
+$loggingConfig = require BASE_PATH . '/config/logging.php';
 
 // ------------------------------------
-// CREATE APPLICATION
+// IMPORT STARTUP CLASSES
 // ------------------------------------
-$app = new Application(BASE_PATH);
+use App\Core\Application;
+use App\Core\Container;
+use App\Core\LogManager;
+
+// ------------------------------------
+// INITIALIZE STARTUP CLASSES 
+// ------------------------------------
+$container = new Container();
+$logger = new LogManager($loggingConfig);
+$application = new Application(BASE_PATH, $container, $logger);
 
 // ------------------------------------
 // BOOT APPLICATION
 // ------------------------------------
-$app->boot();
+$application->boot();
 
 // ------------------------------------
 // LOAD APPLICATION HELPERS
@@ -43,4 +52,4 @@ require_once BASE_PATH . '/bootstrap/helpers.php';
 // ------------------------------------
 // RETURN THE APPLICATION INSTANCE
 // ------------------------------------
-return $app;
+return $application;

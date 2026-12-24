@@ -16,19 +16,28 @@ define(
 require_once BASE_PATH . '/vendor/autoload.php';
 
 // ------------------------------------
-// LOAD BOOTSTRAP ENV HELPER
+// LOAD BOOTSTRAP DEFAULT HELPER
 // ------------------------------------
-require_once BASE_PATH . '/bootstrap/env.php';
+require_once BASE_PATH . '/bootstrap/default.php';
 
 // ------------------------------------
-// IMPORT APPLICATION CLASS
+// LOAD LOGGING CONFIG
+// ------------------------------------
+$loggingConfig = require BASE_PATH . '/config/logging.php';
+
+// ------------------------------------
+// IMPORT STARTUP CLASSES
 // ------------------------------------
 use App\Core\Application;
+use App\Core\Container;
+use App\Core\LogManager;
 
 // ------------------------------------
-// CREATE APPLICATION
+// INITIALIZE STARTUP CLASSES 
 // ------------------------------------
-$app = new Application(BASE_PATH, false);
+$container = new Container();
+$logger = new LogManager($loggingConfig);
+$application = new Application(BASE_PATH, $container, $logger, false);
 
 // ------------------------------------
 // LOAD APPLICATION HELPERS
@@ -38,9 +47,9 @@ require_once BASE_PATH . '/bootstrap/helpers.php';
 // ------------------------------------
 // BOOT APPLICATION IN CLI MODE
 // ------------------------------------
-$app->boot();
+$application->boot();
 
 // ------------------------------------
 // RETURN THE APPLICATION INSTANCE
 // ------------------------------------
-return $app;
+return $application;

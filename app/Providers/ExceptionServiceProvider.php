@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Core\LogManager;
 use App\Exceptions\ExceptionHandler;
 use App\Http\Request;
 use App\Http\Response;
@@ -23,6 +24,7 @@ class ExceptionServiceProvider extends ServiceProvider
 
                     return new ExceptionHandler(
                         $this->app,
+                        $this->container()->get(LogManager::class),
                         $this->container()->get(Request::class),
                         $this->container()->get(Response::class),
                         $this->container()->get(ResponseEmitter::class),
