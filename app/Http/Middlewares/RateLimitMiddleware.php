@@ -46,7 +46,7 @@ class RateLimitMiddleware extends RedisStore
         }
 
         // Optional: different limits for logged-in / anonymous
-        $limit = $userId ? ($config['userLimit'] ?? $this->limit) : ($config['anonLimit'] ?? ($this->limit / 3));
+        $limit = $userId ? ($config['user'] ?? $this->limit) : ($config['guest'] ?? ($this->limit / 3));
 
         $remaining = max(0, $limit - $count);
         $reset     = max(0, $this->getTtl($key));

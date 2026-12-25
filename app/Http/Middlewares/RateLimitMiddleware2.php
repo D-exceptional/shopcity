@@ -69,7 +69,7 @@ class RateLimitMiddleware2
         }
 
         // optional: different limits for logged-in / anonymous
-        $limit = !is_null($userId) ? ($options['userLimit'] ?? $this->maxAttempts) : ($options['anonLimit'] ?? ($this->maxAttempts / 3));
+        $limit = !is_null($userId) ? ($options['user'] ?? $this->maxAttempts) : ($options['guest'] ?? ($this->maxAttempts / 3));
 
         if ($data['attempts'] >= $limit) {
             $remainingSeconds = max(0, $data['reset_at'] - $now);

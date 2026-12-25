@@ -8,7 +8,7 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 */
 
-define('BASE_PATH', 
+define('ROOT_PATH', 
     dirname(__DIR__, 2)
 );
 
@@ -27,7 +27,7 @@ use App\Routing\Router;
 |--------------------------------------------------------------------------
 */
 
-$app = require_once BASE_PATH . '/bootstrap/console.php';
+$app = require_once ROOT_PATH . '/bootstrap/console.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -76,7 +76,7 @@ $totalCollections = 0;
 
 foreach ($routeCollections as $collection) {
 
-    $file = BASE_PATH . "/routes/{$collection}.php";
+    $file = ROOT_PATH . "/routes/{$collection}.php";
 
     if (!file_exists($file)) {
 
@@ -110,7 +110,7 @@ $cacheRoutes = $router->cacheRoutes();
 |--------------------------------------------------------------------------
 */
 
-$cacheDirectory = BASE_PATH . '/storage/framework/cache/route';
+$cacheDirectory = ROOT_PATH . '/storage/framework/cache/route';
 
 $cacheFile = $cacheDirectory . '/routes.php';
 

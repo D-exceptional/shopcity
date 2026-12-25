@@ -8,13 +8,13 @@ use App\Core\Application;
 use App\Core\LogManager;
 use App\Exceptions\DuplicateRouteException;
 use App\Exceptions\DuplicateRouteNameException;
-use App\Exceptions\InvalidRoutePatternException;
 use App\Exceptions\MethodNotAllowedException;
 use App\Exceptions\RouteNameNotFoundException;
 use App\Exceptions\RouteNotFoundException;
 use App\Routing\Route;
 use App\Http\Request;
 use App\Http\Response;
+use InvalidArgumentException;
 
 class Router
 {
@@ -39,6 +39,16 @@ class Router
     protected array $groupMiddlewares = [];
 
     /**
+     * General group name prefix
+     */
+    protected string $groupNamePrefix = '';
+
+    /**
+     * General group controller
+     */
+    protected ?string $groupController = null;
+
+    /**
      * General named routes
      */
     protected array $namedRoutes = [];
@@ -51,7 +61,6 @@ class Router
         protected Application $app,
         protected LogManager $logger,
     ) {}
-
 
     // =========================================
     // COLLECTION MANAGEMENT
@@ -92,7 +101,7 @@ class Router
      * Load routes based on appropriate collections
      */
     public function loadCollection(
-        string $name, 
+        string $name,
         string $file
     ): void {
 
@@ -132,12 +141,19 @@ class Router
             return;
         }
 
-        if (isset($this->namedRoutes[$name])) {
+        foreach ($this->namedRoutes as $existingName => $existingRoute) {
+            if ($existingRoute === $route && $existingName !== $name) {
+                unset($this->namedRoutes[$existingName]);
+            }
+        }
 
+        if (
+            isset($this->namedRoutes[$name])
+            && $this->namedRoutes[$name] !== $route
+        ) {
             throw new DuplicateRouteNameException(
                 "Duplicate route name: {$name}"
             );
-
         }
 
         $this->namedRoutes[$name] = $route;
@@ -155,7 +171,6 @@ class Router
             "Route [{$name}] not found."
         );
     }
-
 
     // =========================================
     // ROUTE CACHE / HYDRATION
@@ -259,7 +274,6 @@ class Router
         return $cached;
     }
 
-
     // =========================================
     // ROUTE GROUPING
     // =========================================
@@ -282,16 +296,56 @@ class Router
         return $segments[0] ?? '*';
     }
 
+    public function prefix(
+        string $prefix
+    ): RouteRegistrar {
+
+        return (new RouteRegistrar($this))
+            ->prefix($prefix);
+    }
+
+    public function middleware(
+        string|array $middlewares
+    ): RouteRegistrar {
+
+        return (new RouteRegistrar($this))
+            ->middleware($middlewares);
+    }
+
+    public function name(
+        string $namePrefix
+    ): RouteRegistrar {
+
+        return (new RouteRegistrar($this))
+            ->name($namePrefix);
+    }
+
+    public function controller(
+        string $controller
+    ): RouteRegistrar {
+
+        return (new RouteRegistrar($this))
+            ->controller($controller);
+    }
+
     public function group(
         string $prefix,
         callable $callback,
-        array $middlewares = []
+        array $middlewares = [],
+        string $namePrefix = '',
+        ?string $controller = null
     ): void {
 
         $previousPrefix = $this->groupPrefix;
 
         $previousMiddlewares =
             $this->groupMiddlewares;
+
+        $previousNamePrefix =
+            $this->groupNamePrefix;
+
+        $previousController =
+            $this->groupController;
 
         $this->groupPrefix = rtrim(
             $previousPrefix
@@ -302,8 +356,15 @@ class Router
 
         $this->groupMiddlewares = array_merge(
             $previousMiddlewares,
-            $middlewares
+            Route::normalizeMiddlewares($middlewares)
         );
+
+        $this->groupNamePrefix =
+            $previousNamePrefix . $namePrefix;
+
+        if ($controller !== null) {
+            $this->groupController = $controller;
+        }
 
         try {
             $callback($this);
@@ -312,9 +373,14 @@ class Router
 
             $this->groupMiddlewares =
                 $previousMiddlewares;
+
+            $this->groupNamePrefix =
+                $previousNamePrefix;
+
+            $this->groupController =
+                $previousController;
         }
     }
-
 
     // =========================================
     // ROUTE REGISTRATION
@@ -338,9 +404,11 @@ class Router
 
         $fullPath = $fullPath ?: '/';
 
-        $middlewares = array_merge(
-            $this->groupMiddlewares,
-            $middlewares
+        $middlewares = Route::normalizeMiddlewares(
+            array_merge(
+                $this->groupMiddlewares,
+                $middlewares
+            )
         );
 
         $method = strtoupper($method);
@@ -349,17 +417,33 @@ class Router
             $this->activeCollection
         );
 
+        if (
+            $name !== null
+            && $this->groupNamePrefix !== ''
+            && !str_starts_with(
+                $name,
+                $this->groupNamePrefix
+            )
+        ) {
+            $name = $this->groupNamePrefix . $name;
+        }
+
         $route = new Route(
             method: $method,
             path: $fullPath,
             controller: $controller,
             action: $action,
             middlewares: $middlewares,
-            name: $name
+            name: $name,
+            namePrefix: $this->groupNamePrefix
+        );
+
+        $route->setNameRegistrar(
+            fn (Route $route) =>
+                $this->registerNamedRoute($route)
         );
 
         $this->registerNamedRoute($route);
-
 
         // -----------------------------------------
         // Dynamic Route
@@ -367,22 +451,7 @@ class Router
 
         if (str_contains($fullPath, '{')) {
 
-            $pattern = preg_replace_callback(
-                '/\{([\w]+)\}/',
-                fn ($match) =>
-                    '(?P<' . $match[1] . '>[^/]+)',
-                $fullPath
-            );
-
-            $pattern = "#^{$pattern}$#";
-
-            if (@preg_match($pattern, '') === false) {
-                throw new InvalidRoutePatternException(
-                    "Invalid route pattern: {$fullPath}"
-                );
-            }
-
-            $route->setPattern($pattern);
+            $route->compilePattern();
 
             $group = $this->extractGroup(
                 $fullPath
@@ -406,7 +475,6 @@ class Router
 
             return $route;
         }
-
 
         // -----------------------------------------
         // Static Route
@@ -432,23 +500,57 @@ class Router
         return $route;
     }
 
-
     // =========================================
     // HTTP VERB HELPERS
     // =========================================
 
+    /**
+     * Resolve handler to [controller, action].
+     *
+     * [AdminController::class, 'dashboard']  -> as-is
+     * 'dashboard'                            -> [groupController, 'dashboard']
+     */
+    private function resolveHandler(
+        array|string $handler
+    ): array {
+
+        if (is_string($handler)) {
+            if ($this->groupController === null) {
+                throw new InvalidArgumentException(
+                    "Route action [{$handler}] requires a group controller. "
+                    . "Use ->controller(YourController::class) or pass "
+                    . "[Controller::class, '{$handler}']."
+                );
+            }
+
+            return [$this->groupController, $handler];
+        }
+
+        if (!isset($handler[0], $handler[1])) {
+            throw new InvalidArgumentException(
+                'Route handler must be [Controller::class, \'method\'] '
+                . 'or a method name string inside a controller group.'
+            );
+        }
+
+        return [$handler[0], $handler[1]];
+    }
+
     public function get(
         string $path,
-        array $handler,
+        array|string $handler,
         array $middlewares = [],
         ?string $name = null
     ): Route {
 
+        [$controller, $action] =
+            $this->resolveHandler($handler);
+
         return $this->add(
             'GET',
             $path,
-            $handler[0],
-            $handler[1],
+            $controller,
+            $action,
             $middlewares,
             $name
         );
@@ -456,16 +558,19 @@ class Router
 
     public function post(
         string $path,
-        array $handler,
+        array|string $handler,
         array $middlewares = [],
         ?string $name = null
     ): Route {
 
+        [$controller, $action] =
+            $this->resolveHandler($handler);
+
         return $this->add(
             'POST',
             $path,
-            $handler[0],
-            $handler[1],
+            $controller,
+            $action,
             $middlewares,
             $name
         );
@@ -473,16 +578,19 @@ class Router
 
     public function put(
         string $path,
-        array $handler,
+        array|string $handler,
         array $middlewares = [],
         ?string $name = null
     ): Route {
 
+        [$controller, $action] =
+            $this->resolveHandler($handler);
+
         return $this->add(
             'PUT',
             $path,
-            $handler[0],
-            $handler[1],
+            $controller,
+            $action,
             $middlewares,
             $name
         );
@@ -490,16 +598,19 @@ class Router
 
     public function patch(
         string $path,
-        array $handler,
+        array|string $handler,
         array $middlewares = [],
         ?string $name = null
     ): Route {
 
+        [$controller, $action] =
+            $this->resolveHandler($handler);
+
         return $this->add(
             'PATCH',
             $path,
-            $handler[0],
-            $handler[1],
+            $controller,
+            $action,
             $middlewares,
             $name
         );
@@ -507,21 +618,23 @@ class Router
 
     public function delete(
         string $path,
-        array $handler,
+        array|string $handler,
         array $middlewares = [],
         ?string $name = null
     ): Route {
 
+        [$controller, $action] =
+            $this->resolveHandler($handler);
+
         return $this->add(
             'DELETE',
             $path,
-            $handler[0],
-            $handler[1],
+            $controller,
+            $action,
             $middlewares,
             $name
         );
     }
-
 
     // =========================================
     // ROUTE EXECUTION
@@ -600,7 +713,6 @@ class Router
         return $next($request);
     }
 
-
     // =========================================
     // ROUTE DISPATCHING
     // =========================================
@@ -628,7 +740,6 @@ class Router
             $collection
         ];
 
-
         // -----------------------------------------
         // Static Route
         // -----------------------------------------
@@ -644,7 +755,6 @@ class Router
                 $request
             );
         }
-
 
         // -----------------------------------------
         // Dynamic Routes
@@ -705,7 +815,6 @@ class Router
             }
         }
 
-
         // -----------------------------------------
         // Method Not Allowed
         // -----------------------------------------
@@ -723,7 +832,6 @@ class Router
                 405
             );
         }
-
 
         // -----------------------------------------
         // Route Not Found
@@ -746,7 +854,6 @@ class Router
             404
         );
     }
-
 
     // =========================================
     // ALLOWED METHODS
@@ -771,7 +878,6 @@ class Router
                 $methods[] = $method;
             }
         }
-
 
         // -----------------------------------------
         // Dynamic Routes
@@ -824,4 +930,3 @@ class Router
         );
     }
 }
-

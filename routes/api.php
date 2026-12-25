@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-// Import Middlewares
 use App\Http\Middlewares\{
     JwtMiddleware,
     RoleMiddleware,
@@ -10,805 +9,671 @@ use App\Http\Middlewares\{
     ValidationMiddleware,
 };
 
-// Import Cart Validations
-use App\Validations\Rules\Cart\{
-    MergeCartRequest,
-};
-
-// Import Category Validations
-use App\Validations\Rules\Category\{
-    CreateCategoryRequest,
-    UpdateCategoryRequest,
-};
-
-// Import Checkout Validations
-use App\Validations\Rules\Checkout\{
-    ProcessCheckoutRequest,
-};
-
-// Import Link Validations
-use App\Validations\Rules\Link\{
-    CreateLinkRequest,
-    UpdateAllLinkRequest,
-    UpdateOneLinkRequest,
-};
-
-// Import Mail Validations
-use App\Validations\Rules\Mail\{
-    SubscribeMailRequest,
-};
-
-// Import Product Media Validations
-use App\Validations\Rules\Media\{
-    DeleteBulkMediaRequest,
-    UpdateMediaRequest,
-};
-
-// Import Notification Validations
-use App\Validations\Rules\Notification\{
-    CreateNotificationRequest,
-    FetchByIdRequest,
-    GetUnreadRequest,
-};
-
-// Import Order Validations
-use App\Validations\Rules\Order\{
-    GetSalesSummaryRequest,
-};
-
-// Import Product Validations
+use App\Validations\Rules\Cart\{MergeCartRequest};
+use App\Validations\Rules\Category\{CreateCategoryRequest, UpdateCategoryRequest};
+use App\Validations\Rules\Checkout\{ProcessCheckoutRequest};
+use App\Validations\Rules\Link\{CreateLinkRequest, UpdateAllLinkRequest, UpdateOneLinkRequest};
+use App\Validations\Rules\Mail\{SubscribeMailRequest};
+use App\Validations\Rules\Media\{DeleteBulkMediaRequest, UpdateMediaRequest};
+use App\Validations\Rules\Notification\{CreateNotificationRequest, FetchByIdRequest, GetUnreadRequest};
+use App\Validations\Rules\Order\{GetSalesSummaryRequest};
 use App\Validations\Rules\Product\{
-    AddProductReviewRequest,
-    CreateProductRequest,
-    FindAllProductRequest,
-    FindCategoryProductRequest,
-    FindColorProductRequest,
-    FindFeaturedProductRequest,
-    FindGroupedCategoryProductRequest,
-    FindMaxPriceProductRequest,
-    FindMinPriceProductRequest,
-    FindNewArrivalProductRequest,
-    FindPriceRangeProductRequest,
-    FindSearchProductRequest,
-    FindStoreCategoryProductRequest,
-    FindStoreProductRequest,
-    FindTopSellingProductRequest,
-    UpdateProductRequest,
-    UpdateProductMetadataRequest,
+    AddProductReviewRequest, CreateProductRequest, FindAllProductRequest,
+    FindCategoryProductRequest, FindColorProductRequest, FindFeaturedProductRequest,
+    FindGroupedCategoryProductRequest, FindMaxPriceProductRequest, FindMinPriceProductRequest,
+    FindNewArrivalProductRequest, FindPriceRangeProductRequest, FindSearchProductRequest,
+    FindStoreCategoryProductRequest, FindStoreProductRequest, FindTopSellingProductRequest,
+    UpdateProductRequest, UpdateProductMetadataRequest,
 };
-
-// Import Store Validations
 use App\Validations\Rules\Store\{
-    CreateCouponRequest,
-    CreateStoreRequest,
-    FindStoreCustomerRequest,
-    UpdateCouponRequest,
-    UpdateStoreAvatarRequest,
-    UpdateStoreDetailRequest,
-    UpdateStoreSocialRequest,
+    CreateCouponRequest, CreateStoreRequest, FindStoreCustomerRequest, UpdateCouponRequest,
+    UpdateStoreAvatarRequest, UpdateStoreDetailRequest, UpdateStoreSocialRequest,
 };
-
-// Import User Validations
 use App\Validations\Rules\User\{
-    BillingRequest,
-    ContactRequest,
-    LoginRequest,
-    OtpRequest,
-    PasswordRequest,
-    ProfileRequest,
-    RegisterRequest,
-    ResetRequest,
-    SocialRequest,
-    SubscribeRequest,
-    SwitchRequest,
-    UnsubscribeRequest,
-    UpdateRequest,
+    BillingRequest, ContactRequest, LoginRequest, OtpRequest, PasswordRequest, ProfileRequest,
+    RegisterRequest, ResetRequest, SocialRequest, SubscribeRequest, SwitchRequest,
+    UnsubscribeRequest, UpdateRequest,
 };
-
-// Import Wallet Validations
 use App\Validations\Rules\Wallet\{
-    BulkTransferRequest,
-    CreatePaymentRequest,
-    GetChannelPaymentRequest,
-    GetReferencePaymentRequest,
-    GetStatusPaymentRequest,
-    GetStatusPayoutRequest,
-    GetSummaryPaymentRequest,
-    GetTypePaymentRequest,
-    GetUserPaymentRequest,
-    RedeemFundRequest,
-    RequestFundRequest,
-    SingleTransferRequest,
-    UpdatePaymentDetailRequest,
-    VerifyPaymentAutoRequest,
-    VerifyPaymentManualRequest,
+    BulkTransferRequest, CreatePaymentRequest, GetChannelPaymentRequest, GetReferencePaymentRequest,
+    GetStatusPaymentRequest, GetStatusPayoutRequest, GetSummaryPaymentRequest, GetTypePaymentRequest,
+    GetUserPaymentRequest, RedeemFundRequest, RequestFundRequest, SingleTransferRequest,
+    UpdatePaymentDetailRequest, VerifyPaymentAutoRequest, VerifyPaymentManualRequest,
 };
+use App\Validations\Rules\Wishlist\{MergeWishlistRequest};
 
-// Import Wishlist Validations
-use App\Validations\Rules\Wishlist\{
-    MergeWishlistRequest,
-};
-
-// Import controllers
 use App\Http\Controllers\Api\{
-    TestController,
-    CartController,
-    CategoryController,
-    CheckoutController,
-    LinkController,
-    MailController,
-    NotificationController,
-    OrderController,
-    ProductController,
-    ProductMediaController,
-    StoreController,
-    UserController,
-    WalletController,    
-    WishlistController
+    TestController, CartController, CategoryController, CheckoutController, LinkController,
+    MailController, NotificationController, OrderController, ProductController,
+    ProductMediaController, StoreController, UserController, WalletController, WishlistController,
 };
 
-/** @var Router $router */
+/** @var \App\Routing\Router $router */
 
 // -------------------------------------------------
 // TEST ROUTES
-// ------------------------------------------------
-$router->group('/api/test', function ($router) {
-    $router->get('/ping', [TestController::class, 'ping'], [], 'api.test.ping');
-    $router->get('/redis', [TestController::class, 'redis'], [], 'api.test.redis');
-    $router->get('/event', [TestController::class, 'event'], [], 'api.test.event');
-}, [
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+// -------------------------------------------------
+$router->controller(TestController::class)
+    ->prefix('/api/test')
+    ->name('api.test.')
+    ->middleware([
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('/ping', 'ping')->name('ping');
+        $router->get('/redis', 'redis')->name('redis');
+        $router->get('/event', 'event')->name('event');
+    });
 
 // -------------------------------------------------
 // CART ROUTES
 // -------------------------------------------------
-$router->group('/api/cart', function ($router) {
-    $router->get('', [CartController::class, 'view'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.cart.get');
-    $router->get('/count-user', [CartController::class, 'countUser'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.cart.countuser');
-    $router->get('/count-all', [CartController::class, 'countAll'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.cart.countall');
-    $router->get('/users', [CartController::class, 'getCartUsers'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.cart.getusers');
-    $router->post('/product/{id}/quantity/{quantity}', [CartController::class, 'add'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.cart.add');
-    $router->put('/product/{id}/quantity/{quantity}', [CartController::class, 'update'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.cart.update');
-    $router->put('/merge', [CartController::class, 'merge'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => MergeCartRequest::rules()]]
-    ], 'api.cart.merge');
-    $router->delete('/{id}', [CartController::class, 'remove'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.cart.delete');
-    $router->delete('/clear', [CartController::class, 'clear'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.cart.clear');
-}, [
-    [JwtMiddleware::class, 'handle'],
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(CartController::class)
+    ->prefix('/api/cart')
+    ->name('api.cart.')
+    ->middleware([
+        JwtMiddleware::class,
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('', 'view')->name('get')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]]);
+        $router->get('/count-user', 'countUser')->name('countuser')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]]);
+        $router->get('/count-all', 'countAll')->name('countall')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]]);
+        $router->get('/users', 'getCartUsers')->name('getusers')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]]);
+        $router->post('/product/{id}/quantity/{quantity}', 'add')->name('add')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]])
+            ->whereNumber(['id', 'quantity']);
+        $router->put('/product/{id}/quantity/{quantity}', 'update')->name('update')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]])
+            ->whereNumber(['id', 'quantity']);
+        $router->put('/merge', 'merge')->name('merge')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['user']]],
+                [ValidationMiddleware::class, ['rules' => MergeCartRequest::rules()]],
+            ]);
+        $router->delete('/{id}', 'remove')->name('delete')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]])
+            ->whereNumber('id');
+        $router->delete('/clear', 'clear')->name('clear')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]]);
+    });
 
 // -------------------------------------------------
 // CATEGORY ROUTES
 // -------------------------------------------------
-$router->group('/api/category', function ($router) {
-    $router->get('', [CategoryController::class, 'all'], [], 'api.category.all');
-    $router->get('/group', [CategoryController::class, 'group'], [], 'api.category.group');
-    $router->get('/subcategories/{category}', [CategoryController::class, 'fetch'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-    ], 'api.category.fetch');
-    $router->get('/count', [CategoryController::class, 'count'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.category.count');
-    $router->post('', [CategoryController::class, 'create'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => CreateCategoryRequest::rules()]]
-    ], 'api.category.create');
-    $router->put('/{id}', [CategoryController::class, 'update'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateCategoryRequest::rules()]]
-    ], 'api.category.update');
-    $router->delete('/{id}', [CategoryController::class, 'delete'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.category.delete');
-}, [
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(CategoryController::class)
+    ->prefix('/api/category')
+    ->name('api.category.')
+    ->middleware([
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('', 'all')->name('all');
+        $router->get('/group', 'group')->name('group');
+        $router->get('/subcategories/{category}', 'fetch')->name('fetch')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+            ]);
+        $router->get('/count', 'count')->name('count')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+            ]);
+        $router->post('', 'create')->name('create')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+                [ValidationMiddleware::class, ['rules' => CreateCategoryRequest::rules()]],
+            ]);
+        $router->put('/{id}', 'update')->name('update')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+                [ValidationMiddleware::class, ['rules' => UpdateCategoryRequest::rules()]],
+            ])->whereNumber('id');
+        $router->delete('/{id}', 'delete')->name('delete')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+            ])->whereNumber('id');
+    });
 
 // -------------------------------------------------
 // CHECKOUT ROUTES
 // -------------------------------------------------
-$router->group('/api/checkout', function ($router) {
-    $router->post('', [CheckoutController::class, 'processCheckout'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => ProcessCheckoutRequest::rules()]]
-    ], 'api.checkout.process');
-}, [
-    [JwtMiddleware::class, 'handle'],
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(CheckoutController::class)
+    ->prefix('/api/checkout')
+    ->name('api.checkout.')
+    ->middleware([
+        JwtMiddleware::class,
+        [RoleMiddleware::class, ['role' => ['user']]],
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->post('', 'processCheckout')->name('process')
+            ->middleware([
+                [ValidationMiddleware::class, ['rules' => ProcessCheckoutRequest::rules()]],
+            ]);
+    });
 
 // -------------------------------------------------
 // LINK ROUTES
 // -------------------------------------------------
-$router->group('/api/link', function ($router) {
-    $router->get('/product/{id}', [LinkController::class, 'findAll'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.link.all');
-    $router->get('/{id}', [LinkController::class, 'findOne'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.link.one'); 
-    $router->post('', [LinkController::class, 'create'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => CreateLinkRequest::rules()]]
-    ], 'api.link.create');
-    $router->put('/product/{id}', [LinkController::class, 'updateAll'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateAllLinkRequest::rules()]]
-    ], 'api.link.update.all');
-    $router->put('/{id}', [LinkController::class, 'updateOne'], [    
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],             
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateOneLinkRequest::rules()]]
-    ], 'api.link.update.one');
-    $router->delete('/product/{id}', [LinkController::class, 'deleteAll'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.link.delete.all');
-    $router->delete('/{id}', [LinkController::class, 'deleteOne'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.link.delete.one');
-}, [
-    [JwtMiddleware::class, 'handle'],
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(LinkController::class)
+    ->prefix('/api/link')
+    ->name('api.link.')
+    ->middleware([
+        JwtMiddleware::class,
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('/product/{id}', 'findAll')->name('all')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin', 'vendor']]]])
+            ->whereNumber('id');
+        $router->get('/{id}', 'findOne')->name('one')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin', 'vendor']]]])
+            ->whereNumber('id');
+        $router->post('', 'create')->name('create')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+                [ValidationMiddleware::class, ['rules' => CreateLinkRequest::rules()]],
+            ]);
+        $router->put('/product/{id}', 'updateAll')->name('update.all')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+                [ValidationMiddleware::class, ['rules' => UpdateAllLinkRequest::rules()]],
+            ])->whereNumber('id');
+        $router->put('/{id}', 'updateOne')->name('update.one')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+                [ValidationMiddleware::class, ['rules' => UpdateOneLinkRequest::rules()]],
+            ])->whereNumber('id');
+        $router->delete('/product/{id}', 'deleteAll')->name('delete.all')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin', 'vendor']]]])
+            ->whereNumber('id');
+        $router->delete('/{id}', 'deleteOne')->name('delete.one')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin', 'vendor']]]])
+            ->whereNumber('id');
+    });
 
 // -------------------------------------------------
 // MAIL ROUTES
 // -------------------------------------------------
-$router->group('/api/mail', function ($router) {
-    $router->get('/count', [MailController::class, 'countMessages'], [], 'api.mail.count');
-    $router->get('/inbox/{page}', [MailController::class, 'getInbox'], [], 'api.mail.inbox');
-    $router->get('/outbox/{page}', [MailController::class, 'getOutbox'], [], 'api.mail.outbox');
-    $router->get('/{id}', [MailController::class, 'getMail'], [], 'api.mail.get');
-    $router->post('/send', [MailController::class, 'sendBulk'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.mail.send');
-    $router->delete('/{id}', [MailController::class, 'deleteMail'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.mail.delete');
-}, [
-    [JwtMiddleware::class, 'handle'],
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(MailController::class)
+    ->prefix('/api/mail')
+    ->name('api.mail.')
+    ->middleware([
+        JwtMiddleware::class,
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('/count', 'countMessages')->name('count');
+        $router->get('/inbox/{page}', 'getInbox')->name('inbox')->whereNumber('page');
+        $router->get('/outbox/{page}', 'getOutbox')->name('outbox')->whereNumber('page');
+        $router->get('/{id}', 'getMail')->name('get')->whereNumber('id');
+        $router->post('/send', 'sendBulk')->name('send')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]]);
+        $router->delete('/{id}', 'deleteMail')->name('delete')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]])
+            ->whereNumber('id');
+    });
 
 // -------------------------------------------------
 // PRODUCT MEDIA ROUTES
 // -------------------------------------------------
-$router->group('/api/media', function ($router) {
-    $router->get('/product/{id}', [ProductMediaController::class, 'findAll'], [
-    ], 'api.media.getall');
-    $router->get('/{id}', [ProductMediaController::class, 'findOne'], [
-    ], 'api.media.getone');
-    $router->put('/{id}', [ProductMediaController::class, 'update'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateMediaRequest::rules()]]
-    ], 'api.media.update');
-    $router->delete('/product/{id}', [ProductMediaController::class, 'deleteAll'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.media.deleteall');
-    $router->delete('/{id}', [ProductMediaController::class, 'deleteOne'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.media.deleteone');
-    $router->delete('/bulk', [ProductMediaController::class, 'deleteBulk'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => DeleteBulkMediaRequest::rules()]]
-    ], 'api.media.deletebulk');
-}, [
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(ProductMediaController::class)
+    ->prefix('/api/media')
+    ->name('api.media.')
+    ->middleware([
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('/product/{id}', 'findAll')->name('getall')->whereNumber('id');
+        $router->get('/{id}', 'findOne')->name('getone')->whereNumber('id');
+        $router->put('/{id}', 'update')->name('update')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => UpdateMediaRequest::rules()]],
+            ])->whereNumber('id');
+        $router->delete('/product/{id}', 'deleteAll')->name('deleteall')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+            ])->whereNumber('id');
+        $router->delete('/{id}', 'deleteOne')->name('deleteone')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+            ])->whereNumber('id');
+        $router->delete('/bulk', 'deleteBulk')->name('deletebulk')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+                [ValidationMiddleware::class, ['rules' => DeleteBulkMediaRequest::rules()]],
+            ]);
+    });
 
 // -------------------------------------------------
 // NOTIFICATION ROUTES
 // -------------------------------------------------
-$router->group('/api/notification', function ($router) {
-    $router->get('', [NotificationController::class, 'fetchById'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => FetchByIdRequest::rules()]]
-    ], 'api.notification.fetchid');
-    $router->get('/count-all', [NotificationController::class, 'countAll'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.notification.countall');
-    $router->get('/count-user', [NotificationController::class, 'countAllById'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.notification.countuser');
-    $router->get('/count-unread', [NotificationController::class, 'countUnreadById'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.notification.countunread');
-    $router->get('/unread', [NotificationController::class, 'getUnread'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => GetUnreadRequest::rules()]]
-    ], 'api.notification.getunread');
-    $router->post('', [NotificationController::class, 'create'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => CreateNotificationRequest::rules()]]
-    ], 'api.notification.create');
-    $router->put('/mark-read', [NotificationController::class, 'markAsRead'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.notification.markread');
-}, [
-    [JwtMiddleware::class, 'handle'],
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(NotificationController::class)
+    ->prefix('/api/notification')
+    ->name('api.notification.')
+    ->middleware([
+        JwtMiddleware::class,
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('', 'fetchById')->name('fetchid')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+                [ValidationMiddleware::class, ['rules' => FetchByIdRequest::rules()]],
+            ]);
+        $router->get('/count-all', 'countAll')->name('countall')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]]);
+        $router->get('/count-user', 'countAllById')->name('countuser')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin', 'vendor']]]]);
+        $router->get('/count-unread', 'countUnreadById')->name('countunread')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin', 'vendor']]]]);
+        $router->get('/unread', 'getUnread')->name('getunread')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+                [ValidationMiddleware::class, ['rules' => GetUnreadRequest::rules()]],
+            ]);
+        $router->post('', 'create')->name('create')
+            ->middleware([
+                [ValidationMiddleware::class, ['rules' => CreateNotificationRequest::rules()]],
+            ]);
+        $router->put('/mark-read', 'markAsRead')->name('markread')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin', 'vendor']]]]);
+    });
 
 // -------------------------------------------------
 // ORDER ROUTES
 // -------------------------------------------------
-$router->group('/api/order', function ($router) {
-    $router->get('/{id}', [OrderController::class, 'getOrder'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.order.getone');
-    $router->get('/page/{page}', [OrderController::class, 'getAllOrders'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.order.getall');
-    $router->get('/status/{status}/page/{page}', [OrderController::class, 'getOrdersByStatus'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.order.status');
-    $router->get('/user/page/{page}', [OrderController::class, 'getUserOrders'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.order.user');
-    $router->get('/store/{id}/page/{page}', [OrderController::class, 'getStoreOrders'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-    ], 'api.order.store');
-    $router->get('/store/{id}/status/{status}/page/{page}', [OrderController::class, 'getStoreOrdersByStatus'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-    ], 'api.order.storestatus');
-    $router->get('/track/{code}', [OrderController::class, 'trackOrder'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.order.track');
-    $router->get('/sales-summary', [OrderController::class, 'getSalesSummary'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => GetSalesSummaryRequest::rules()]]
-    ], 'api.order.summary');
-    $router->put('/{id}/complete', [OrderController::class, 'completeOrder'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.order.complete');
-    $router->put('/item/{id}/status/{status}', [OrderController::class, 'updateItemStatus'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-    ], 'api.order.itemupdate');
-    $router->delete('/{id}/cancel', [OrderController::class, 'cancelOrder'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.order.cancel');
-}, [
-    [JwtMiddleware::class, 'handle'],
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(OrderController::class)
+    ->prefix('/api/order')
+    ->name('api.order.')
+    ->middleware([
+        JwtMiddleware::class,
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('/{id}', 'getOrder')->name('getone')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]])
+            ->whereNumber('id');
+        $router->get('/page/{page}', 'getAllOrders')->name('getall')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]])
+            ->whereNumber('page');
+        $router->get('/status/{status}/page/{page}', 'getOrdersByStatus')->name('status')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]])
+            ->whereNumber('page');
+        $router->get('/user/page/{page}', 'getUserOrders')->name('user')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]])
+            ->whereNumber('page');
+        $router->get('/store/{id}/page/{page}', 'getStoreOrders')->name('store')
+            ->middleware([[RoleMiddleware::class, ['role' => ['vendor']]]])
+            ->whereNumber(['id', 'page']);
+        $router->get('/store/{id}/status/{status}/page/{page}', 'getStoreOrdersByStatus')->name('storestatus')
+            ->middleware([[RoleMiddleware::class, ['role' => ['vendor']]]])
+            ->whereNumber(['id', 'page']);
+        $router->get('/track/{code}', 'trackOrder')->name('track')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]]);
+        $router->get('/sales-summary', 'getSalesSummary')->name('summary')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+                [ValidationMiddleware::class, ['rules' => GetSalesSummaryRequest::rules()]],
+            ]);
+        $router->put('/{id}/complete', 'completeOrder')->name('complete')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]])
+            ->whereNumber('id');
+        $router->put('/item/{id}/status/{status}', 'updateItemStatus')->name('itemupdate')
+            ->middleware([[RoleMiddleware::class, ['role' => ['vendor']]]])
+            ->whereNumber('id');
+        $router->delete('/{id}/cancel', 'cancelOrder')->name('cancel')
+            ->middleware([[RoleMiddleware::class, ['role' => ['user']]]])
+            ->whereNumber('id');
+    });
 
 // -------------------------------------------------
 // PRODUCT ROUTES
 // -------------------------------------------------
-$router->group('/api/product', function ($router) {
-    $router->get('', [ProductController::class, 'findByAll'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindAllProductRequest::rules()]]
-    ], 'api.product.all');
-    $router->get('/{category}', [ProductController::class, 'findByCategory'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindCategoryProductRequest::rules()]]
-    ], 'api.product.category');
-    $router->get('/store/{id}', [ProductController::class, 'findByStore'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindStoreProductRequest::rules()]]
-    ], 'api.product.store');
-    $router->get('/store/{id}/category/{category}', [ProductController::class, 'findByStoreCategory'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindStoreCategoryProductRequest::rules()]]
-    ], 'api.product.storecategory');
-    $router->get('/recent', [ProductController::class, 'findNewArrivals'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindNewArrivalProductRequest::rules()]]
-    ], 'api.product.recent');
-    $router->get('/featured', [ProductController::class, 'findFeatured'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindFeaturedProductRequest::rules()]]
-    ], 'api.product.featured');
-    $router->get('/top-selling', [ProductController::class, 'findTopSelling'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindTopSellingProductRequest::rules()]]
-    ], 'api.product.topselling');
-    $router->get('/price-range', [ProductController::class, 'findByPriceRange'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindPriceRangeProductRequest::rules()]]
-    ], 'api.product.pricerange');
-    $router->get('/price-min', [ProductController::class, 'findByMinPrice'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindMinPriceProductRequest::rules()]]
-    ], 'api.product.pricemin');
-    $router->get('/price-max', [ProductController::class, 'findByMaxPrice'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindMaxPriceProductRequest::rules()]]
-    ], 'api.product.pricemax');
-    $router->get('/category/group', [ProductController::class, 'findByGroupedCategory'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindGroupedCategoryProductRequest::rules()]]
-    ], 'api.product.categorygroup');
-    $router->get('/{id}', [ProductController::class, 'findOne'], [
-    ], 'api.product.one');
-    $router->get('/search/{query}', [ProductController::class, 'findBySearch'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindSearchProductRequest::rules()]]
-    ], 'api.product.search');
-    $router->get('/color/{color}', [ProductController::class, 'findByColor'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => FindColorProductRequest::rules()]]
-    ], 'api.product.color');
-    $router->post('/store/{id}', [ProductController::class, 'create'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => CreateProductRequest::rules()]]
-    ], 'api.product.create');
-    $router->post('/{id}/review', [ProductController::class, 'addReview'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => AddProductReviewRequest::rules()]]
-    ], 'api.product.review');
-    $router->put('/{id}', [ProductController::class, 'update'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateProductRequest::rules()]]
-    ], 'api.product.update');
-    $router->put('/{id}/metadata', [ProductController::class, 'metadata'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateProductMetadataRequest::rules()]]
-    ], 'api.product.updatemetadata');
-    $router->delete('/{id}', [ProductController::class, 'delete'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin', 'vendor']]],
-    ], 'api.product.delete');
-}, [
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(ProductController::class)
+    ->prefix('/api/product')
+    ->name('api.product.')
+    ->middleware([
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('', 'findByAll')->name('all')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindAllProductRequest::rules()]]]);
+        // Numeric id first, so it no clash with {category} slug below
+        $router->get('/{id}', 'findOne')->name('one')->whereNumber('id');
+        $router->get('/{category}', 'findByCategory')->name('category')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindCategoryProductRequest::rules()]]])
+            ->where('category', '[a-zA-Z][a-zA-Z0-9_-]*');
+        $router->get('/store/{id}', 'findByStore')->name('store')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindStoreProductRequest::rules()]]])
+            ->whereNumber('id');
+        $router->get('/store/{id}/category/{category}', 'findByStoreCategory')->name('storecategory')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindStoreCategoryProductRequest::rules()]]])
+            ->whereNumber('id');
+        $router->get('/recent', 'findNewArrivals')->name('recent')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindNewArrivalProductRequest::rules()]]]);
+        $router->get('/featured', 'findFeatured')->name('featured')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindFeaturedProductRequest::rules()]]]);
+        $router->get('/top-selling', 'findTopSelling')->name('topselling')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindTopSellingProductRequest::rules()]]]);
+        $router->get('/price-range', 'findByPriceRange')->name('pricerange')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindPriceRangeProductRequest::rules()]]]);
+        $router->get('/price-min', 'findByMinPrice')->name('pricemin')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindMinPriceProductRequest::rules()]]]);
+        $router->get('/price-max', 'findByMaxPrice')->name('pricemax')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindMaxPriceProductRequest::rules()]]]);
+        $router->get('/category/group', 'findByGroupedCategory')->name('categorygroup')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindGroupedCategoryProductRequest::rules()]]]);
+        $router->get('/search/{query}', 'findBySearch')->name('search')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindSearchProductRequest::rules()]]]);
+        $router->get('/color/{color}', 'findByColor')->name('color')
+            ->middleware([[ValidationMiddleware::class, ['rules' => FindColorProductRequest::rules()]]]);
+        $router->post('/store/{id}', 'create')->name('create')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => CreateProductRequest::rules()]],
+            ])->whereNumber('id');
+        $router->post('/{id}/review', 'addReview')->name('review')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['user']]],
+                [ValidationMiddleware::class, ['rules' => AddProductReviewRequest::rules()]],
+            ])->whereNumber('id');
+        $router->put('/{id}', 'update')->name('update')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+                [ValidationMiddleware::class, ['rules' => UpdateProductRequest::rules()]],
+            ])->whereNumber('id');
+        $router->put('/{id}/metadata', 'metadata')->name('updatemetadata')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+                [ValidationMiddleware::class, ['rules' => UpdateProductMetadataRequest::rules()]],
+            ])->whereNumber('id');
+        $router->delete('/{id}', 'delete')->name('delete')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin', 'vendor']]],
+            ])->whereNumber('id');
+    });
 
 // -------------------------------------------------
 // STORE ROUTES
 // -------------------------------------------------
-$router->group('/api/store', function ($router) {
-    $router->get('/{id}', [StoreController::class, 'findOne'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-    ], 'api.store.findone');
-    $router->get('/status/{status}/page/{page}', [StoreController::class, 'findByStatus'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.store.findstatus');
-    $router->get('/user/{id}/page/{page}', [StoreController::class, 'findByUser'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.store.finduser');
-    $router->get('/{id}/coupon/page/{page}', [StoreController::class, 'findCouponsByStore'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-    ], 'api.store.findcoupon');
-    $router->get('{id}/coupon/status/{status}/page/{page}', [StoreController::class, 'findCouponsByStoreAndStatus'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-    ], 'api.store.findcouponstatus');
-    $router->get('/count', [StoreController::class, 'countStoresByStatus'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.store.count');
-    $router->get('/{id}/customer', [StoreController::class, 'findStoreCustomers'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => FindStoreCustomerRequest::rules()]]
-    ], 'api.store.findcustomer');
-    $router->get('/{id}/coupon/{code}', [StoreController::class, 'findCoupon'], [], 'api.store.findonecoupon');
-    $router->post('', [StoreController::class, 'createStore'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => CreateStoreRequest::rules()]]
-    ], 'api.store.create');
-    $router->post('/{id}/coupon', [StoreController::class, 'createCoupon'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => CreateCouponRequest::rules()]]
-    ], 'api.store.createcoupon');
-    $router->put('/coupon/{id}', [StoreController::class, 'updateCoupon'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateCouponRequest::rules()]]
-    ], 'api.store.updatecoupon');
-    $router->put('/{id}', [StoreController::class, 'updateStoreDetails'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateStoreDetailRequest::rules()]]
-    ], 'api.store.updatedetails');
-    $router->put('/{id}/socials', [StoreController::class, 'updateStoreSocials'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateStoreSocialRequest::rules()]]
-    ], 'api.store.updatesocials');
-    $router->put('/{id}/avatar', [StoreController::class, 'updateStoreAvatar'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateStoreAvatarRequest::rules()]]
-    ], 'api.store.updateavatar');
-    $router->put('/{id}/status/{status}', [StoreController::class, 'updateStoreStatus'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.store.updatestatus');
-    $router->delete('/{id}', [StoreController::class, 'deleteStore'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.store.delete');
-    $router->delete('/coupon/{id}', [StoreController::class, 'deleteSingleCoupon'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-    ], 'api.store.deletecoupon');
-    $router->delete('/{id}/coupon', [StoreController::class, 'deleteCouponByStore'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-    ], 'api.store.deleteallcoupon');
-}, [
-    [JwtMiddleware::class, 'handle'],
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(StoreController::class)
+    ->prefix('/api/store')
+    ->name('api.store.')
+    ->middleware([
+        JwtMiddleware::class,
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('/{id}', 'findOne')->name('findone')
+            ->middleware([[RoleMiddleware::class, ['role' => ['vendor']]]])
+            ->whereNumber('id');
+        $router->get('/status/{status}/page/{page}', 'findByStatus')->name('findstatus')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]])
+            ->whereNumber('page');
+        $router->get('/user/{id}/page/{page}', 'findByUser')->name('finduser')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]])
+            ->whereNumber(['id', 'page']);
+        $router->get('/{id}/coupon/page/{page}', 'findCouponsByStore')->name('findcoupon')
+            ->middleware([[RoleMiddleware::class, ['role' => ['vendor']]]])
+            ->whereNumber(['id', 'page']);
+        $router->get('/{id}/coupon/status/{status}/page/{page}', 'findCouponsByStoreAndStatus')->name('findcouponstatus')
+            ->middleware([[RoleMiddleware::class, ['role' => ['vendor']]]])
+            ->whereNumber(['id', 'page']);
+        $router->get('/count', 'countStoresByStatus')->name('count')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]]);
+        $router->get('/{id}/customer', 'findStoreCustomers')->name('findcustomer')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => FindStoreCustomerRequest::rules()]],
+            ])->whereNumber('id');
+        $router->get('/{id}/coupon/{code}', 'findCoupon')->name('findonecoupon')
+            ->whereNumber('id');
+        $router->post('', 'createStore')->name('create')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => CreateStoreRequest::rules()]],
+            ]);
+        $router->post('/{id}/coupon', 'createCoupon')->name('createcoupon')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => CreateCouponRequest::rules()]],
+            ])->whereNumber('id');
+        $router->put('/coupon/{id}', 'updateCoupon')->name('updatecoupon')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => UpdateCouponRequest::rules()]],
+            ])->whereNumber('id');
+        $router->put('/{id}', 'updateStoreDetails')->name('updatedetails')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => UpdateStoreDetailRequest::rules()]],
+            ])->whereNumber('id');
+        $router->put('/{id}/socials', 'updateStoreSocials')->name('updatesocials')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => UpdateStoreSocialRequest::rules()]],
+            ])->whereNumber('id');
+        $router->put('/{id}/avatar', 'updateStoreAvatar')->name('updateavatar')
+            ->middleware([
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => UpdateStoreAvatarRequest::rules()]],
+            ])->whereNumber('id');
+        $router->put('/{id}/status/{status}', 'updateStoreStatus')->name('updatestatus')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]])
+            ->whereNumber('id');
+        $router->delete('/{id}', 'deleteStore')->name('delete')
+            ->middleware([[RoleMiddleware::class, ['role' => ['admin']]]])
+            ->whereNumber('id');
+        $router->delete('/coupon/{id}', 'deleteSingleCoupon')->name('deletecoupon')
+            ->middleware([[RoleMiddleware::class, ['role' => ['vendor']]]])
+            ->whereNumber('id');
+        $router->delete('/{id}/coupon', 'deleteCouponByStore')->name('deleteallcoupon')
+            ->middleware([[RoleMiddleware::class, ['role' => ['vendor']]]])
+            ->whereNumber('id');
+    });
 
 // -------------------------------------------------
 // USER ROUTES
 // -------------------------------------------------
-$router->group('/api/user', function ($router) {
-    $router->get('/count', [UserController::class, 'count'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.user.count');
-    $router->get('/role/{role}/page/{page}', [UserController::class, 'fetch'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.user.fetch');
-    $router->get('/{id}/doc', [UserController::class, 'doc'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.user.doc');
-    $router->post('/register', [UserController::class, 'register'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => RegisterRequest::rules()]]
-    ], 'api.user.register');
-    $router->post('/login', [UserController::class, 'login'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => LoginRequest::rules()]]
-    ], 'api.user.login');
-    $router->post('/otp', [UserController::class, 'otp'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => OtpRequest::rules()]]
-    ], 'api.user.otp');
-    $router->post('/logout', [UserController::class, 'logout'], [], 'api.user.logout');
-    $router->post('/contact', [UserController::class, 'contact'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => ContactRequest::rules()]]
-    ], 'api.user.contact');
-    $router->post('/subscribe', [UserController::class, 'subscribe'], [
-        [JwtMiddleware::class, 'handle'], 
-        [ValidationMiddleware::class, 'handle', ['rules' => SubscribeRequest::rules()]]
-    ], 'api.user.subscribe');
-    $router->put('/password-reset', [UserController::class, 'reset'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => ResetRequest::rules()]]
-    ], 'api.user.passwordreset');
-    $router->put('/update', [UserController::class, 'update'], [
-        [JwtMiddleware::class, 'handle'], 
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdateRequest::rules()]]
-    ], 'api.user.update');
-    $router->put('/profile', [UserController::class, 'profile'], [
-        [JwtMiddleware::class, 'handle'], 
-        [ValidationMiddleware::class, 'handle', ['rules' => ProfileRequest::rules()]]
-    ], 'api.user.profile');
-    $router->put('/social', [UserController::class, 'social'], [
-        [JwtMiddleware::class, 'handle'], 
-        [ValidationMiddleware::class, 'handle', ['rules' => SocialRequest::rules()]]
-    ], 'api.user.social');
-    $router->put('/password-change', [UserController::class, 'password'], [
-        [JwtMiddleware::class, 'handle'], 
-        [ValidationMiddleware::class, 'handle', ['rules' => PasswordRequest::rules()]]
-    ], 'api.user.passwordchange');
-    $router->put('/{id}/status/{status}', [UserController::class, 'status'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.user.status');
-    $router->put('/billing', [UserController::class, 'billing'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => BillingRequest::rules()]]
-    ], 'api.user.billing');
-    $router->delete('/unsubscribe', [UserController::class, 'unsubscribe'], [
-        [JwtMiddleware::class, 'handle'], 
-        [ValidationMiddleware::class, 'handle', ['rules' => UnsubscribeRequest::rules()]]
-    ], 'api.user.unsubscribe');
-    $router->delete('/{id}', [UserController::class, 'delete'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-    ], 'api.user.delete');
-}, [
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(UserController::class)
+    ->prefix('/api/user')
+    ->name('api.user.')
+    ->middleware([
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('/count', 'count')->name('count')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+            ]);
+        $router->get('/role/{role}/page/{page}', 'fetch')->name('fetch')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+            ])->whereNumber('page');
+        $router->get('/{id}/doc', 'doc')->name('doc')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+            ])->whereNumber('id');
+        // ------- Auth routes start ------- //
+        $router->post('/register', 'register')->name('register')
+            ->middleware([[ValidationMiddleware::class, ['rules' => RegisterRequest::rules()]]]);
+        $router->post('/login', 'login')->name('login')
+            ->middleware([[ValidationMiddleware::class, ['rules' => LoginRequest::rules()]]]);
+        $router->post('/otp', 'otp')->name('otp')
+            ->middleware([[ValidationMiddleware::class, ['rules' => OtpRequest::rules()]]]);
+        $router->post('/logout', 'logout')->name('logout');
+        // ------- Auth routes end ------- //
+        $router->post('/contact', 'contact')->name('contact')
+            ->middleware([[ValidationMiddleware::class, ['rules' => ContactRequest::rules()]]]);
+        $router->post('/subscribe', 'subscribe')->name('subscribe')
+            ->middleware([
+                JwtMiddleware::class,
+                [ValidationMiddleware::class, ['rules' => SubscribeRequest::rules()]],
+            ]);
+        $router->put('/password-reset', 'reset')->name('passwordreset')
+            ->middleware([[ValidationMiddleware::class, ['rules' => ResetRequest::rules()]]]);
+        $router->put('/update', 'update')->name('update')
+            ->middleware([
+                JwtMiddleware::class,
+                [ValidationMiddleware::class, ['rules' => UpdateRequest::rules()]],
+            ]);
+        $router->put('/profile', 'profile')->name('profile')
+            ->middleware([
+                JwtMiddleware::class,
+                [ValidationMiddleware::class, ['rules' => ProfileRequest::rules()]],
+            ]);
+        $router->put('/social', 'social')->name('social')
+            ->middleware([
+                JwtMiddleware::class,
+                [ValidationMiddleware::class, ['rules' => SocialRequest::rules()]],
+            ]);
+        $router->put('/password-change', 'password')->name('passwordchange')
+            ->middleware([
+                JwtMiddleware::class,
+                [ValidationMiddleware::class, ['rules' => PasswordRequest::rules()]],
+            ]);
+        $router->put('/{id}/status/{status}', 'status')->name('status')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+            ])->whereNumber('id');
+        $router->put('/billing', 'billing')->name('billing')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['user']]],
+                [ValidationMiddleware::class, ['rules' => BillingRequest::rules()]],
+            ]);
+        $router->delete('/unsubscribe', 'unsubscribe')->name('unsubscribe')
+            ->middleware([
+                JwtMiddleware::class,
+                [ValidationMiddleware::class, ['rules' => UnsubscribeRequest::rules()]],
+            ]);
+        $router->delete('/{id}', 'delete')->name('delete')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+            ])->whereNumber('id');
+    });
 
 // -------------------------------------------------
 // WALLET ROUTES
 // -------------------------------------------------
-$router->group('/api/wallet', function ($router) {
-    $router->get('/payment-reference', [WalletController::class, 'getByReference'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => GetReferencePaymentRequest::rules()]]
-    ], 'api.wallet.getreference');
-    $router->get('/payment-user', [WalletController::class, 'getPaymentsByUser'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['customer', 'vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => GetUserPaymentRequest::rules()]]
-    ], 'api.wallet.getuser');
-    $router->get('/payment-type', [WalletController::class, 'getPaymentsByType'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => GetTypePaymentRequest::rules()]]
-    ], 'api.wallet.gettype');
-    $router->get('/payment-status', [WalletController::class, 'getPaymentsByStatus'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => GetStatusPaymentRequest::rules()]]
-    ], 'api.wallet.getstatus');
-    $router->get('/payout-status', [WalletController::class, 'getPayoutsByStatus'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => GetStatusPayoutRequest::rules()]]
-    ], 'api.wallet.getpayouts');
-    $router->post('/fund', [WalletController::class, 'createPayment'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => CreatePaymentRequest::rules()]]
-    ], 'api.wallet.createpayment');
-    $router->post('/payment-verify', [WalletController::class, 'verifyPayment'], [
-        [ValidationMiddleware::class, 'handle', ['rules' => VerifyPaymentAutoRequest::rules()]]
-    ], 'api.wallet.updatepayment');
-    $router->post('/fund-redeem', [WalletController::class, 'redeemFunds'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => RedeemFundRequest::rules()]]
-    ], 'api.wallet.redeemfund');
-    $router->post('/fund-request', [WalletController::class, 'requestFunds'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => RequestFundRequest::rules()]]
-    ], 'api.wallet.requestfund');
-    $router->post('/transfer-single', [WalletController::class, 'singleTransfer'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => SingleTransferRequest::rules()]]
-    ], 'api.wallet.singletransfer');
-    $router->post('/transfer-bulk', [WalletController::class, 'bulkTransfer'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['admin']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => BulkTransferRequest::rules()]]
-    ], 'api.wallet.bulktransfer');
-    $router->put('/details-update', [WalletController::class, 'updateDetails'], [
-        [JwtMiddleware::class, 'handle'],
-        [RoleMiddleware::class, 'handle', ['role' => ['vendor']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => UpdatePaymentDetailRequest::rules()]]
-    ], 'api.wallet.updatedetails');
-}, [
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
-
+$router->controller(WalletController::class)
+    ->prefix('/api/wallet')
+    ->name('api.wallet.')
+    ->middleware([
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('/payment-reference', 'getByReference')->name('getreference')
+            ->middleware([[ValidationMiddleware::class, ['rules' => GetReferencePaymentRequest::rules()]]]);
+        $router->get('/payment-user', 'getPaymentsByUser')->name('getuser')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['customer', 'vendor']]],
+                [ValidationMiddleware::class, ['rules' => GetUserPaymentRequest::rules()]],
+            ]);
+        $router->get('/payment-type', 'getPaymentsByType')->name('gettype')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+                [ValidationMiddleware::class, ['rules' => GetTypePaymentRequest::rules()]],
+            ]);
+        $router->get('/payment-status', 'getPaymentsByStatus')->name('getstatus')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+                [ValidationMiddleware::class, ['rules' => GetStatusPaymentRequest::rules()]],
+            ]);
+        $router->get('/payout-status', 'getPayoutsByStatus')->name('getpayouts')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+                [ValidationMiddleware::class, ['rules' => GetStatusPayoutRequest::rules()]],
+            ]);
+        $router->post('/fund', 'createPayment')->name('createpayment')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['user']]],
+                [ValidationMiddleware::class, ['rules' => CreatePaymentRequest::rules()]],
+            ]);
+        $router->post('/payment-verify', 'verifyPayment')->name('updatepayment')
+            ->middleware([[ValidationMiddleware::class, ['rules' => VerifyPaymentAutoRequest::rules()]]]);
+        $router->post('/fund-redeem', 'redeemFunds')->name('redeemfund')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+                [ValidationMiddleware::class, ['rules' => RedeemFundRequest::rules()]],
+            ]);
+        $router->post('/fund-request', 'requestFunds')->name('requestfund')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => RequestFundRequest::rules()]],
+            ]);
+        $router->post('/transfer-single', 'singleTransfer')->name('singletransfer')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+                [ValidationMiddleware::class, ['rules' => SingleTransferRequest::rules()]],
+            ]);
+        $router->post('/transfer-bulk', 'bulkTransfer')->name('bulktransfer')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['admin']]],
+                [ValidationMiddleware::class, ['rules' => BulkTransferRequest::rules()]],
+            ]);
+        $router->put('/details-update', 'updateDetails')->name('updatedetails')
+            ->middleware([
+                JwtMiddleware::class,
+                [RoleMiddleware::class, ['role' => ['vendor']]],
+                [ValidationMiddleware::class, ['rules' => UpdatePaymentDetailRequest::rules()]],
+            ]);
+    });
 
 // -------------------------------------------------
 // WISHLIST ROUTES
 // -------------------------------------------------
-$router->group('/api/wishlist', function ($router) {
-    $router->get('', [WishlistController::class, 'view'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.wishlist.view');
-    $router->post('/product/{id}', [WishlistController::class, 'add'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.wishlist.add');
-    $router->delete('/product/{id}', [WishlistController::class, 'remove'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.wishlist.remove');
-    $router->put('', [WishlistController::class, 'merge'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-        [ValidationMiddleware::class, 'handle', ['rules' => MergeWishlistRequest::rules()]]
-    ], 'api.wishlist.merge');
-    $router->delete('/clear', [WishlistController::class, 'clear'], [
-        [RoleMiddleware::class, 'handle', ['role' => ['user']]],
-    ], 'api.wishlist.clear');
-}, [
-    [JwtMiddleware::class, 'handle'],
-    [
-        RateLimitMiddleware::class, 'handle', 
-        [
-            'scope' => 'api', 
-            'userLimit' => 60, 
-            'anonLimit' => 20
-        ]
-    ],
-]);
+$router->controller(WishlistController::class)
+    ->prefix('/api/wishlist')
+    ->name('api.wishlist.')
+    ->middleware([
+        JwtMiddleware::class,
+        [RoleMiddleware::class, ['role' => ['user']]],
+        [RateLimitMiddleware::class, ['scope' => 'api', 'user' => 60, 'guest' => 20]],
+    ])
+    ->group(function ($router) {
+        $router->get('', 'view')->name('view');
+        $router->post('/product/{id}', 'add')->name('add')
+            ->whereNumber('id');
+        $router->delete('/product/{id}', 'remove')->name('remove')
+            ->whereNumber('id');
+        $router->put('', 'merge')->name('merge')
+            ->middleware([
+                [ValidationMiddleware::class, ['rules' => MergeWishlistRequest::rules()]],
+            ]);
+        $router->delete('/clear', 'clear')->name('clear');
+    });

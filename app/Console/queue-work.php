@@ -15,7 +15,7 @@ define('BASE_PATH',
 use App\Queue\QueueWorker;
 
 // =========================================
-// AUTOLOAD & BOOT
+// BOOT APPLICATION
 // =========================================
 $app = require_once BASE_PATH . '/bootstrap/console.php';
 
