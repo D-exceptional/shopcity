@@ -6,6 +6,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\User\{
+    BillingRequest, ContactRequest, LoginRequest, OtpRequest, PasswordRequest, ProfileRequest,
+    RegisterRequest, ResetRequest, SocialRequest, SubscribeRequest, SwitchRequest,
+    UnsubscribeRequest, UpdateRequest,
+};
 use App\Services\Api\Result;
 use App\Services\Api\UserService;
 
@@ -16,7 +21,7 @@ class UserController extends Controller
         protected UserService $service
     ) {}
 
-    public function register(Request $request): Response
+    public function register(RegisterRequest $request): Response
     {           
         $firstname = $request->input('firstname');
         $lastname  = $request->input('lastname');
@@ -51,7 +56,7 @@ class UserController extends Controller
         return $this->respond($result);
     }
 
-    public function login(Request $request): Response
+    public function login(LoginRequest $request): Response
     {
         $email    = $request->input('email');
         $password = $request->input('password');
@@ -60,7 +65,7 @@ class UserController extends Controller
         return $this->respond($result);
     }
 
-    public function otp(Request $request): Response
+    public function otp(OtpRequest $request): Response
     {
         $email = $request->input('email');
         $result = $this->service->sendOtp($email);
@@ -68,7 +73,7 @@ class UserController extends Controller
         return $this->respond($result);
     }
 
-    public function reset(Request $request): Response
+    public function reset(ResetRequest $request): Response
     {
         $email    = $request->input('email');
         $password = $request->input('password');
@@ -78,7 +83,7 @@ class UserController extends Controller
         return $this->respond($result);
     }
 
-    public function update(Request $request): Response
+    public function update(UpdateRequest $request): Response
     {
         $userId    = $request->user()['id'];
         $firstname = $request->input('firstname');
@@ -89,7 +94,7 @@ class UserController extends Controller
         return $this->respond($result);
     }
 
-    public function social(Request $request): Response
+    public function social(SocialRequest $request): Response
     {
         $userId    = $request->user()['id'];
         $facebook  = $request->input('facebook');
@@ -102,7 +107,7 @@ class UserController extends Controller
     }
 
     /** Update profile image */
-    public function profile(Request $request): Response
+    public function profile(ProfileRequest $request): Response
     {
         $userId = $request->user()['id'];
         $avatar = $request->input('avatar');
@@ -112,7 +117,7 @@ class UserController extends Controller
     }
 
     /** Update profile image */
-    public function password(Request $request): Response
+    public function password(PasswordRequest $request): Response
     {
         $userId     = $request->user()['id'];
         $password   = $request->input('password');
@@ -137,7 +142,7 @@ class UserController extends Controller
         return $this->respond($result);
     }
 
-    public function billing(Request $request): Response
+    public function billing(BillingRequest $request): Response
     { 
         $userId  = $request->user()['id'];
         $address = $request->input('address');
@@ -156,7 +161,7 @@ class UserController extends Controller
         return $this->respond($result);
     }
 
-    public function contact(Request $request): Response
+    public function contact(ContactRequest $request): Response
     {
         $name    = $request->input('name');
         $email   = $request->input('email');
@@ -179,7 +184,7 @@ class UserController extends Controller
         return $this->respond($result);
     }
 
-    public function subscribe(Request $request): Response
+    public function subscribe(SubscribeRequest $request): Response
     {
         $userId   = $request->user()['id'];
         $userRole = ucfirst($request->user()['role']);
@@ -190,7 +195,7 @@ class UserController extends Controller
         return $this->respond($result);
     }
 
-    public function unsubscribe(Request $request): Response
+    public function unsubscribe(UnsubscribeRequest $request): Response
     {
         $token    = $request->input('token');
         $deviceId = $request->input('device_id');

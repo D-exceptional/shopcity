@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Cart\{ MergeCartRequest };
 use App\Services\Api\Result;
 use App\Services\Api\CartService;
 
@@ -61,7 +62,7 @@ class CartController extends Controller
         return $this->respond($result);
     }
 
-    public function merge(Request $request): Response
+    public function merge(MergeCartRequest $request): Response
     {
         $userId = $request->user()['id'];
         $cart   = $request->input('cart');

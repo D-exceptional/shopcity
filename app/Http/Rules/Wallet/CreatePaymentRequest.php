@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Rules\Wallet;
+
+use App\Http\FormRequest;
+
+class CreatePaymentRequest extends FormRequest
+{
+    public function rules(): array
+    {
+        return [
+            'amount' => ['required', 'number'],
+        ];
+    }
+}

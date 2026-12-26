@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Notification\{ CreateNotificationRequest, FetchByIdRequest, GetUnreadRequest };
 use App\Services\Api\Result;
 use App\Services\Api\NotificationService;
 
@@ -16,7 +17,7 @@ class NotificationController extends Controller
         protected NotificationService $service
     ) {}
 
-    public function create(Request $request): Response
+    public function create(CreateNotificationRequest $request): Response
     {
         $details  = $request->input('details');
         $type     = $request->input('type');
@@ -49,7 +50,7 @@ class NotificationController extends Controller
         return $this->respond($result);
     }
 
-    public function getUnread(Request $request): Response
+    public function getUnread(GetUnreadRequest $request): Response
     {
         $userId = $request->user()['id'];
         $page   = (int) $request->input('page')  ?? 0;
@@ -59,7 +60,7 @@ class NotificationController extends Controller
         return $this->respond($result);
     }
 
-    public function fetchById(Request $request): Response
+    public function fetchById(FetchByIdRequest $request): Response
     {
         $userId = $request->user()['id'];
         $page   = (int) $request->input('page')  ?? 1;

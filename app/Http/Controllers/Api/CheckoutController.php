@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Checkout\{ ProcessCheckoutRequest };
 use App\Services\Api\Result;
 use App\Services\Api\CheckoutService;
 
@@ -16,7 +17,7 @@ class CheckoutController extends Controller
         protected CheckoutService $service
     ) {}
 
-    public function processCheckout(Request $request): Response
+    public function processCheckout(ProcessCheckoutRequest $request): Response
     { 
         $user     = $request->user();
         $subtotal = (float) $request->input('subtotal');

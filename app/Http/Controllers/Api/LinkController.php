@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Validations\Rules\Link\{ CreateLinkRequest, UpdateAllLinkRequest, UpdateOneLinkRequest };
 use App\Services\Api\Result;
 use App\Services\Api\LinkService;
 
@@ -16,7 +17,7 @@ class LinkController extends Controller
         protected LinkService $service
     ) {}
 
-    public function create(Request $request): Response
+    public function create(CreateLinkRequest $request): Response
     {
         $productId = (int) $request->input('productId'); 
         $userId    = (int) $request->input('userId'); 
@@ -45,7 +46,7 @@ class LinkController extends Controller
         return $this->respond($result);
     }
 
-    public function updateAll(Request $request): Response
+    public function updateAll(UpdateAllLinkRequest $request): Response
     {
         $productId = (int) $request->route('id'); 
         $status    = $request->input('status'); 
@@ -54,7 +55,7 @@ class LinkController extends Controller
         return $this->respond($result);
     }
 
-    public function updateOne(Request $request): Response
+    public function updateOne(UpdateOneLinkRequest $request): Response
     {
         $linkId = (int) $request->route('id'); 
         $status = $request->input('status'); 

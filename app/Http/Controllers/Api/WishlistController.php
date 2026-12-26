@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Wishlist\{ MergeWishlistRequest };
 use App\Services\Api\Result;
 use App\Services\Api\WishlistService;
 
@@ -33,7 +34,7 @@ class WishlistController extends Controller
         return $this->respond($result);
     }
 
-    public function merge(Request $request): Response
+    public function merge(MergeWishlistRequest $request): Response
     {
         $userId   = $request->user()['id'];
         $wishlist = $request->input('wishlist');

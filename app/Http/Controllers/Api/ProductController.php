@@ -6,6 +6,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Product\{
+    AddProductReviewRequest, CreateProductRequest, FindAllProductRequest,
+    FindCategoryProductRequest, FindColorProductRequest, FindFeaturedProductRequest,
+    FindGroupedCategoryProductRequest, FindMaxPriceProductRequest, FindMinPriceProductRequest,
+    FindNewArrivalProductRequest, FindPriceRangeProductRequest, FindSearchProductRequest,
+    FindStoreCategoryProductRequest, FindStoreProductRequest, FindTopSellingProductRequest,
+    UpdateProductRequest, UpdateProductMetadataRequest,
+};
 use App\Services\Api\Result;
 use App\Services\Api\ProductService;
 
@@ -17,7 +25,7 @@ class ProductController extends Controller
     ) {}
 
     // ---------------- PRODUCT CRUD ----------------
-    public function create(Request $request): Response
+    public function create(CreateProductRequest $request): Response
     {
         $storeId     = (int) $request->route('id');  
         $name        = $request->input('name');  
@@ -46,7 +54,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function update(Request $request): Response
+    public function update(UpdateProductRequest $request): Response
     {
         $productId   = (int) $request->route('id');  
         $name        = $request->input('name');  
@@ -79,7 +87,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function metadata(Request $request): Response
+    public function metadata(UpdateProductMetadataRequest $request): Response
     {
         $productId   = (int) $request->route('id');     
         $visibility  = $request->input('visibility');  
@@ -103,7 +111,7 @@ class ProductController extends Controller
     }
 
     // ---------------- FETCH METHODS ----------------
-    public function findByAll(Request $request): Response
+    public function findByAll(FindAllProductRequest $request): Response
     {
         $page  = (int) $request->input('page');
         $total = (int) $request->input('total');
@@ -113,7 +121,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findByCategory(Request $request): Response
+    public function findByCategory(FindCategoryProductRequest $request): Response
     {
         $category = $request->route('category');
         $page     = (int) $request->input('page');
@@ -124,7 +132,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findByStore(Request $request): Response
+    public function findByStore(FindStoreProductRequest $request): Response
     {
         $storeId = (int) $request->route('id');
         $page    = (int) $request->input('page');
@@ -135,7 +143,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findByStoreCategory(Request $request): Response
+    public function findByStoreCategory(FindStoreCategoryProductRequest $request): Response
     {
         $storeId  = (int) $request->route('id');
         $category = $request->route('category');
@@ -147,7 +155,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findNewArrivals(Request $request): Response
+    public function findNewArrivals(FindNewArrivalProductRequest $request): Response
     {
         $page  = (int) $request->input('page');
         $total = (int) $request->input('total');
@@ -157,7 +165,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findFeatured(Request $request): Response
+    public function findFeatured(FindFeaturedProductRequest $request): Response
     {
         $page  = (int) $request->input('page');
         $total = (int) $request->input('total');
@@ -167,7 +175,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findTopSelling(Request $request): Response
+    public function findTopSelling(FindTopSellingProductRequest $request): Response
     {
         $page  = (int) $request->input('page');
         $total = (int) $request->input('total');
@@ -176,7 +184,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findByPriceRange(Request $request): Response
+    public function findByPriceRange(FindPriceRangeProductRequest $request): Response
     {
         $min   = (float) $request->input('min');
         $max   = (float) $request->input('max');
@@ -188,7 +196,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findByMinPrice(Request $request): Response
+    public function findByMinPrice(FindMinPriceProductRequest $request): Response
     {
         $min   = (float) $request->input('min');
         $page  = (int) $request->input('page');
@@ -199,7 +207,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findByMaxPrice(Request $request): Response
+    public function findByMaxPrice(FindMaxPriceProductRequest $request): Response
     {
         $max   = (float) $request->input('max');
         $page  = (int) $request->input('page');
@@ -210,7 +218,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findByGroupedCategory(Request $request): Response
+    public function findByGroupedCategory(FindGroupedCategoryProductRequest $request): Response
     {
         $page  = (int) $request->input('page');
         $total = (int) $request->input('total');
@@ -227,7 +235,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findBySearch(Request $request): Response
+    public function findBySearch(FindSearchProductRequest $request): Response
     {
         $query = $request->route('query');
         $page  = (int) $request->input('page');
@@ -238,7 +246,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function findByColor(Request $request): Response
+    public function findByColor(FindColorProductRequest $request): Response
     {
         $color = $request->route('color');
         $page  = (int) $request->input('page');
@@ -249,7 +257,7 @@ class ProductController extends Controller
         return $this->respond($result);
     }
 
-    public function addReview(Request $request): Response
+    public function addReview(AddProductReviewRequest $request): Response
     {
         $userId    = $request->user()['id'];
         $productId = (int) $request->route('id');

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Order\{ GetSalesSummaryRequest };
 use App\Services\Api\Result;
 use App\Services\Api\OrderService;
 
@@ -104,7 +105,7 @@ class OrderController extends Controller
         return $this->respond($result);
     }
 
-    public function getSalesSummary(Request $request): Response
+    public function getSalesSummary(GetSalesSummaryRequest $request): Response
     {  
         $userId     = $request->user()['id'];
         $view       = $request->input('view') ?? 'vendor';

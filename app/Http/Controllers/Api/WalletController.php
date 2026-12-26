@@ -6,6 +6,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Wallet\{
+    BulkTransferRequest, CreatePaymentRequest, GetChannelPaymentRequest, GetReferencePaymentRequest,
+    GetStatusPaymentRequest, GetStatusPayoutRequest, GetSummaryPaymentRequest, GetTypePaymentRequest,
+    GetUserPaymentRequest, RedeemFundRequest, RequestFundRequest, SingleTransferRequest,
+    UpdatePaymentDetailRequest, VerifyPaymentAutoRequest, VerifyPaymentManualRequest,
+};
 use App\Services\Api\Result;
 use App\Services\Api\WalletService;
 
@@ -16,7 +22,7 @@ class WalletController extends Controller
         protected WalletService $service
     ) {}
 
-    public function updateDetails(Request $request): Response
+    public function updateDetails(UpdatePaymentDetailRequest $request): Response
     { 
         $userId  = $request->user()['id'];
         $account = $request->input('account');
@@ -27,7 +33,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function createPayment(Request $request): Response
+    public function createPayment(CreatePaymentRequest $request): Response
     { 
         $userId = $request->user()['id'];
         $amount = $request->input('amount');
@@ -36,7 +42,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function redeemFunds(Request $request): Response
+    public function redeemFunds(RedeemFundRequest $request): Response
     { 
         $itemId  = (int) $request->input('itemId');
         $storeId = (int) $request->input('storeId');
@@ -46,7 +52,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function requestFunds(Request $request): Response
+    public function requestFunds(RequestFundRequest $request): Response
     {
         $userId    = $request->user()['id'];
         $amount    = $request->input('amount');
@@ -56,7 +62,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function singleTransfer(Request $request): Response
+    public function singleTransfer(SingleTransferRequest $request): Response
     {
         $name      = $request->input('name');
         $bank      = $request->input('bank');
@@ -79,7 +85,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function bulkTransfer(Request $request): Response
+    public function bulkTransfer(BulkTransferRequest $request): Response
     {
         $title = $request->input('title');
         $data  = $request->input('bulk_data');
@@ -88,7 +94,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function getByReference(Request $request): Response
+    public function getByReference(GetReferencePaymentRequest $request): Response
     {
         $type      = $request->input('type');
         $reference = $request->input('reference');
@@ -97,7 +103,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function getPaymentsByUser(Request $request): Response
+    public function getPaymentsByUser(GetUserPaymentRequest $request): Response
     {
         $userId = $request->user()['id'];
         $type   = $request->input('type');
@@ -107,7 +113,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function getPaymentsByType(Request $request): Response
+    public function getPaymentsByType(GetTypePaymentRequest $request): Response
     {
         $table = $request->input('table');
         $page  = (int) $request->input('page');
@@ -116,7 +122,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function getPaymentsByStatus(Request $request): Response
+    public function getPaymentsByStatus(GetStatusPaymentRequest $request): Response
     {
         $table  = $request->input('table');
         $column = $request->input('column');
@@ -127,7 +133,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function getPayoutsByStatus(Request $request): Response
+    public function getPayoutsByStatus(GetStatusPayoutRequest $request): Response
     {
         $status = $request->input('status');
         $page   = (int) $request->input('page');
@@ -136,7 +142,7 @@ class WalletController extends Controller
         return $this->respond($result);
     }
 
-    public function verifyPayment(Request $request): Response
+    public function verifyPayment(VerifyPaymentAutoRequest $request): Response
     {
         $paymentId = $request->input('id');
         $reference = $request->input('reference');

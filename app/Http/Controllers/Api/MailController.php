@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Mail\{ SubscribeMailRequest };
 use App\Services\Api\Result;
 use App\Services\Api\MailService;
 

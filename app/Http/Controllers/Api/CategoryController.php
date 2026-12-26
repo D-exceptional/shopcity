@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Category\{ CreateCategoryRequest, UpdateCategoryRequest };
 use App\Services\Api\Result;
 use App\Services\Api\CategoryService;
 
@@ -30,7 +31,7 @@ class CategoryController extends Controller
         return $this->respond($result);
     }
 
-    public function create(Request $request): Response
+    public function create(CreateCategoryRequest $request): Response
     {
         $category = $request->input('category');
         $result = $this->service->create($category);
@@ -38,7 +39,7 @@ class CategoryController extends Controller
         return $this->respond($result);
     }
 
-    public function update(Request $request): Response
+    public function update(UpdateCategoryRequest $request): Response
     {
         $categoryId = (int) $request->route('id');
         $name       = $request->input('name');

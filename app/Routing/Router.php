@@ -13,7 +13,9 @@ use App\Exceptions\RouteNameNotFoundException;
 use App\Exceptions\RouteNotFoundException;
 use App\Routing\Route;
 use App\Http\Request;
+use App\Http\FormRequest;
 use App\Http\Response;
+use App\Validations\Validator;
 use InvalidArgumentException;
 
 class Router
@@ -646,33 +648,33 @@ class Router
         Request $request
     ): Response {
 
-        $controller = $this->app->get(
-            $route->controller()
-        );
+        $controller = $this->app
+            ->get( $route->controller() );
 
         $action = $route->action();
 
         $request->setRouteParams($params);
 
+        // ------------ Controller Closure (Innermost) ------------ //
         $next = function (
             Request $request
         ) use (
-            $controller,
-            $action,
+            $controller, 
+            $action, 
             $params
         ): Response {
+
+            $request = $this->resolveFormRequest($controller, $action, $request);
 
             return $this->app
                 ->container()
                 ->call(
                     [$controller, $action],
-                    [
-                        'request' => $request,
-                        ...$params,
-                    ]
+                    ['request' => $request, ...$params]
                 );
         };
 
+        // ------------ Middleware Closures (Outermost) ------------ //
         foreach (
             array_reverse($route->middlewares())
             as $middlewareDef
@@ -683,19 +685,11 @@ class Router
                 $middlewareDef,
                 $next
             ): Response {
-                [
-                    $class,
-                    $method,
-                    $config
-                ] = array_pad(
-                    $middlewareDef,
-                    3,
-                    []
-                );
 
-                $middleware = $this->app->get(
-                    $class
-                );
+                [$class, $method, $config] = array_pad($middlewareDef, 3, []);
+
+                $middleware = $this->app
+                    ->get($class);
 
                 return $this->app
                     ->container()
@@ -711,6 +705,38 @@ class Router
         }
 
         return $next($request);
+    }
+
+    // =========================================
+    // FORM REQUEST
+    // =========================================
+
+    private function resolveFormRequest(
+        object $controller,
+        string $action,
+        Request $request
+    ): Request {
+        $reflection = new \ReflectionMethod($controller, $action);
+
+        foreach ($reflection->getParameters() as $parameter) {
+            $type = $parameter->getType();
+
+            if ($type instanceof \ReflectionNamedType
+                && !$type->isBuiltin()
+                && is_subclass_of($type->getName(), FormRequest::class)) {
+
+                $class = $type->getName();
+                $form = $class::createFrom($request);
+                $form->validateResolved(
+                    $this->app
+                        ->get(Validator::class)
+                );
+
+                return $form;
+            }
+        }
+
+        return $request;
     }
 
     // =========================================

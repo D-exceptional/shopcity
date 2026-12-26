@@ -9,6 +9,7 @@ class Request
     protected array $get = [];
     protected array $post = [];
     protected array $files = [];
+    protected array $server = [];
     protected array $headers = [];
     protected array $body = [];
     protected array $routeParams = [];
@@ -39,6 +40,7 @@ class Request
         $this->get = $get;
         $this->post = $post;
         $this->files = $files;
+        $this->server = $server; 
         $this->headers = $this->parseHeaders($server);
         $this->body = $this->parseBody($server, $post);
         $this->user = null; // Set this later based on authentication logic   
@@ -391,5 +393,25 @@ class Request
         }
 
         return $headers;
+    }
+
+    // =========================================
+    // COPY STATE TO FORM REQUEST
+    // =========================================
+    public function copyStateTo(
+        Request $target
+    ): void {
+
+        $target->get = $this->get;
+        $target->post = $this->post;
+        $target->files = $this->files;
+        $target->server = $this->server;
+        $target->headers = $this->headers;
+        $target->body = $this->body;
+        $target->routeParams = $this->routeParams;
+        $target->attributes = $this->attributes;
+        $target->user = $this->user;
+        $target->method = $this->method;
+        $target->uri = $this->uri;
     }
 }

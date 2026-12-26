@@ -441,25 +441,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'page' => 
-                  array (
-                    0 => 'number',
-                  ),
-                  'limit' => 
-                  array (
-                    0 => 'number',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.notification.fetchid',
           'pattern' => NULL,
@@ -647,25 +628,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'page' => 
-                  array (
-                    0 => 'number',
-                  ),
-                  'limit' => 
-                  array (
-                    0 => 'number',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.notification.getunread',
           'pattern' => NULL,
@@ -713,37 +675,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'view' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'period' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'start' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'end' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.order.summary',
           'pattern' => NULL,
@@ -768,32 +699,6 @@ return array (
                 'scope' => 'api',
                 'user' => 60,
                 'guest' => 20,
-              ),
-            ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'total' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'view' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
               ),
             ),
           ),
@@ -822,32 +727,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'total' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'view' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.product.recent',
           'pattern' => NULL,
@@ -872,32 +751,6 @@ return array (
                 'scope' => 'api',
                 'user' => 60,
                 'guest' => 20,
-              ),
-            ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'total' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'view' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
               ),
             ),
           ),
@@ -926,27 +779,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'total' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.product.topselling',
           'pattern' => NULL,
@@ -971,42 +803,6 @@ return array (
                 'scope' => 'api',
                 'user' => 60,
                 'guest' => 20,
-              ),
-            ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'min' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'max' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'total' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'view' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
               ),
             ),
           ),
@@ -1035,37 +831,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'min' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'total' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'view' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.product.pricemin',
           'pattern' => NULL,
@@ -1092,37 +857,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'max' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'total' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'view' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.product.pricemax',
           'pattern' => NULL,
@@ -1147,27 +881,6 @@ return array (
                 'scope' => 'api',
                 'user' => 60,
                 'guest' => 20,
-              ),
-            ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'total' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                ),
               ),
             ),
           ),
@@ -1288,27 +1001,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'type' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'reference' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.wallet.getreference',
           'pattern' => NULL,
@@ -1353,27 +1045,6 @@ return array (
                 array (
                   0 => 'customer',
                   1 => 'vendor',
-                ),
-              ),
-            ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'type' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
                 ),
               ),
             ),
@@ -1423,27 +1094,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'table' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.wallet.gettype',
           'pattern' => NULL,
@@ -1490,37 +1140,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'table' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'column' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'status' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.wallet.getstatus',
           'pattern' => NULL,
@@ -1564,27 +1183,6 @@ return array (
                 'role' => 
                 array (
                   0 => 'admin',
-                ),
-              ),
-            ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'status' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'page' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
                 ),
               ),
             ),
@@ -1683,22 +1281,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'cart' => 
-                  array (
-                    0 => 'required',
-                    1 => 'array',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.cart.merge',
           'pattern' => NULL,
@@ -1772,32 +1354,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'email' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'password' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'otp' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.user.passwordreset',
           'pattern' => NULL,
@@ -1830,32 +1386,6 @@ return array (
               1 => 'handle',
               2 => 
               array (
-              ),
-            ),
-            2 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'firstname' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'lastname' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'contact' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
               ),
             ),
           ),
@@ -1892,22 +1422,6 @@ return array (
               array (
               ),
             ),
-            2 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'avatar' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.user.profile',
           'pattern' => NULL,
@@ -1942,37 +1456,6 @@ return array (
               array (
               ),
             ),
-            2 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'facebook' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'instagram' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'tiktok' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'twitter' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.user.social',
           'pattern' => NULL,
@@ -2005,22 +1488,6 @@ return array (
               1 => 'handle',
               2 => 
               array (
-              ),
-            ),
-            2 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'password' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
               ),
             ),
           ),
@@ -2066,32 +1533,6 @@ return array (
                 'role' => 
                 array (
                   0 => 'user',
-                ),
-              ),
-            ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'address' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'city' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'code' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
                 ),
               ),
             ),
@@ -2141,32 +1582,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'account' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'bank' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'code' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.wallet.updatedetails',
           'pattern' => NULL,
@@ -2211,22 +1626,6 @@ return array (
                 'scope' => 'api',
                 'user' => 60,
                 'guest' => 20,
-              ),
-            ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'wishlist' => 
-                  array (
-                    0 => 'required',
-                    1 => 'array',
-                  ),
-                ),
               ),
             ),
           ),
@@ -2325,22 +1724,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'urls' => 
-                  array (
-                    0 => 'required',
-                    1 => 'array',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.media.deletebulk',
           'pattern' => NULL,
@@ -2373,27 +1756,6 @@ return array (
               1 => 'handle',
               2 => 
               array (
-              ),
-            ),
-            2 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'token' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'device_id' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
               ),
             ),
           ),
@@ -2491,22 +1853,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'category' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.category.create',
           'pattern' => NULL,
@@ -2553,52 +1899,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'subtotal' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'tax' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'discount' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'shipping' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'total' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'address' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'items' => 
-                  array (
-                    0 => 'required',
-                    1 => 'array',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.checkout.process',
           'pattern' => NULL,
@@ -2643,47 +1943,6 @@ return array (
                 array (
                   0 => 'admin',
                   1 => 'vendor',
-                ),
-              ),
-            ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'productId' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'userId' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'short' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'long' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'code' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'status' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
                 ),
               ),
             ),
@@ -2767,32 +2026,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            2 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'details' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'type' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'receiver' => 
-                  array (
-                    0 => 'required',
-                    1 => 'int',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.notification.create',
           'pattern' => NULL,
@@ -2839,42 +2072,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'name' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'avatar' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'description' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'type' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'delivery' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.store.create',
           'pattern' => NULL,
@@ -2899,79 +2096,6 @@ return array (
                 'scope' => 'api',
                 'user' => 60,
                 'guest' => 20,
-              ),
-            ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'firstname' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'lastname' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'email' => 
-                  array (
-                    0 => 'required',
-                    1 => 'email',
-                  ),
-                  'contact' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                    2 => 'min:7',
-                  ),
-                  'country' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'password' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                    2 => 'min:6',
-                  ),
-                  'role' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'code' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'abbr' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'currency' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'state' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'creator' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
               ),
             ),
           ),
@@ -3000,27 +2124,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'email' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'password' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.user.login',
           'pattern' => NULL,
@@ -3045,22 +2148,6 @@ return array (
                 'scope' => 'api',
                 'user' => 60,
                 'guest' => 20,
-              ),
-            ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'email' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
               ),
             ),
           ),
@@ -3115,52 +2202,6 @@ return array (
                 'guest' => 20,
               ),
             ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'name' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'email' => 
-                  array (
-                    0 => 'required',
-                    1 => 'email',
-                  ),
-                  'contact' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'country' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'subject' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'message' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'code' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.user.contact',
           'pattern' => NULL,
@@ -3193,27 +2234,6 @@ return array (
               1 => 'handle',
               2 => 
               array (
-              ),
-            ),
-            2 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'token' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'device_id' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
               ),
             ),
           ),
@@ -3262,22 +2282,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'amount' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.wallet.createpayment',
           'pattern' => NULL,
@@ -3304,29 +2308,8 @@ return array (
                 'guest' => 20,
               ),
             ),
-            1 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'id' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'reference' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
-          'name' => 'api.wallet.updatepayment',
+          'name' => 'api.wallet.verifypayment',
           'pattern' => NULL,
           'constraints' => 
           array (
@@ -3368,32 +2351,6 @@ return array (
                 'role' => 
                 array (
                   0 => 'admin',
-                ),
-              ),
-            ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'itemId' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'storeId' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'status' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
                 ),
               ),
             ),
@@ -3443,27 +2400,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'amount' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'narration' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.wallet.requestfund',
           'pattern' => NULL,
@@ -3510,52 +2446,6 @@ return array (
                 ),
               ),
             ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'name' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'bank' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'account' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'amount' => 
-                  array (
-                    0 => 'required',
-                    1 => 'number',
-                  ),
-                  'narration' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'currency' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'reference' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                ),
-              ),
-            ),
           ),
           'name' => 'api.wallet.singletransfer',
           'pattern' => NULL,
@@ -3599,27 +2489,6 @@ return array (
                 'role' => 
                 array (
                   0 => 'admin',
-                ),
-              ),
-            ),
-            3 => 
-            array (
-              0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-              1 => 'handle',
-              2 => 
-              array (
-                'rules' => 
-                array (
-                  'title' => 
-                  array (
-                    0 => 'required',
-                    1 => 'string',
-                  ),
-                  'bulk_data' => 
-                  array (
-                    0 => 'required',
-                    1 => 'array',
-                  ),
                 ),
               ),
             ),
@@ -3728,62 +2597,6 @@ return array (
                   ),
                 ),
               ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'name' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'description' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'category' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'subcategory' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'price' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'slash' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'stock' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'color' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'media' => 
-                    array (
-                      0 => 'required',
-                      1 => 'array',
-                    ),
-                  ),
-                ),
-              ),
             ),
             'name' => 'api.product.create',
             'pattern' => '#^/api/product/store/(?P<id>[0-9]+)$#',
@@ -3828,27 +2641,6 @@ return array (
                   'role' => 
                   array (
                     0 => 'user',
-                  ),
-                ),
-              ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'review' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'rating' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
                   ),
                 ),
               ),
@@ -3899,27 +2691,6 @@ return array (
                   'role' => 
                   array (
                     0 => 'vendor',
-                  ),
-                ),
-              ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'code' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'discount' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
                   ),
                 ),
               ),
@@ -4077,22 +2848,6 @@ return array (
                   ),
                 ),
               ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'name' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
-                ),
-              ),
             ),
             'name' => 'api.category.update',
             'pattern' => '#^/api/category/(?P<id>[0-9]+)$#',
@@ -4144,22 +2899,6 @@ return array (
                   ),
                 ),
               ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'status' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
-                ),
-              ),
             ),
             'name' => 'api.link.update.all',
             'pattern' => '#^/api/link/product/(?P<id>[0-9]+)$#',
@@ -4205,22 +2944,6 @@ return array (
                   array (
                     0 => 'admin',
                     1 => 'vendor',
-                  ),
-                ),
-              ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'status' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
                   ),
                 ),
               ),
@@ -4271,22 +2994,6 @@ return array (
                   'role' => 
                   array (
                     0 => 'vendor',
-                  ),
-                ),
-              ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'url' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
                   ),
                 ),
               ),
@@ -4438,72 +3145,6 @@ return array (
                   ),
                 ),
               ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'name' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'description' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'category' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'subcategory' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'price' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'slash' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'stock' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'color' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'reselling' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'commission' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'visibility' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
-                ),
-              ),
             ),
             'name' => 'api.product.update',
             'pattern' => '#^/api/product/(?P<id>[0-9]+)$#',
@@ -4548,27 +3189,6 @@ return array (
                   'role' => 
                   array (
                     0 => 'admin',
-                  ),
-                ),
-              ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'visibility' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'featured' => 
-                    array (
-                      0 => 'required',
-                      1 => 'boolean',
-                    ),
                   ),
                 ),
               ),
@@ -4622,32 +3242,6 @@ return array (
                   ),
                 ),
               ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'code' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'discount' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'status' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
-                ),
-              ),
             ),
             'name' => 'api.store.updatecoupon',
             'pattern' => '#^/api/store/coupon/(?P<id>[0-9]+)$#',
@@ -4692,32 +3286,6 @@ return array (
                   'role' => 
                   array (
                     0 => 'vendor',
-                  ),
-                ),
-              ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'name' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'description' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'delivery' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
                   ),
                 ),
               ),
@@ -4768,37 +3336,6 @@ return array (
                   ),
                 ),
               ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'facebook' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'instagram' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'tiktok' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'twitter' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
-                ),
-              ),
             ),
             'name' => 'api.store.updatesocials',
             'pattern' => '#^/api/store/(?P<id>[0-9]+)/socials$#',
@@ -4843,22 +3380,6 @@ return array (
                   'role' => 
                   array (
                     0 => 'vendor',
-                  ),
-                ),
-              ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'url' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
                   ),
                 ),
               ),
@@ -6361,32 +4882,6 @@ return array (
                   'guest' => 20,
                 ),
               ),
-              1 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'page' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'total' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'view' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
-                ),
-              ),
             ),
             'name' => 'api.product.category',
             'pattern' => '#^/api/product/(?P<category>[a-zA-Z][a-zA-Z0-9_-]*)$#',
@@ -6412,32 +4907,6 @@ return array (
                   'scope' => 'api',
                   'user' => 60,
                   'guest' => 20,
-                ),
-              ),
-              1 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'page' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'total' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'view' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
                 ),
               ),
             ),
@@ -6467,32 +4936,6 @@ return array (
                   'guest' => 20,
                 ),
               ),
-              1 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'page' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'total' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'view' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
-                ),
-              ),
             ),
             'name' => 'api.product.storecategory',
             'pattern' => '#^/api/product/store/(?P<id>[0-9]+)/category/(?P<category>[^/]+)$#',
@@ -6520,32 +4963,6 @@ return array (
                   'guest' => 20,
                 ),
               ),
-              1 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'page' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'total' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'view' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
-                ),
-              ),
             ),
             'name' => 'api.product.search',
             'pattern' => '#^/api/product/search/(?P<query>[^/]+)$#',
@@ -6570,32 +4987,6 @@ return array (
                   'scope' => 'api',
                   'user' => 60,
                   'guest' => 20,
-                ),
-              ),
-              1 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'page' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'total' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
-                    'view' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                  ),
                 ),
               ),
             ),
@@ -6882,27 +5273,6 @@ return array (
                   'role' => 
                   array (
                     0 => 'vendor',
-                  ),
-                ),
-              ),
-              3 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\ValidationMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'rules' => 
-                  array (
-                    'type' => 
-                    array (
-                      0 => 'required',
-                      1 => 'string',
-                    ),
-                    'page' => 
-                    array (
-                      0 => 'required',
-                      1 => 'number',
-                    ),
                   ),
                 ),
               ),

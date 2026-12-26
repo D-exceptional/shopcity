@@ -6,6 +6,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Rules\Store\{
+    CreateCouponRequest, CreateStoreRequest, FindStoreCustomerRequest, UpdateCouponRequest,
+    UpdateStoreAvatarRequest, UpdateStoreDetailRequest, UpdateStoreSocialRequest,
+};
 use App\Services\Api\Result;
 use App\Services\Api\StoreService;
 
@@ -16,7 +20,7 @@ class StoreController extends Controller
         protected StoreService $service
     ) {}
 
-    public function createStore(Request $request): Response
+    public function createStore(CreateStoreRequest $request): Response
     {
         $userId      = $request->user()['id'];
         $name        = $request->input('name');
@@ -37,7 +41,7 @@ class StoreController extends Controller
         return $this->respond($result);
     }
 
-    public function updateStoreDetails(Request $request): Response
+    public function updateStoreDetails(UpdateStoreDetailRequest $request): Response
     {
         $storeId     = (int) $request->route('id');
         $name        = $request->input('name');
@@ -54,7 +58,7 @@ class StoreController extends Controller
         return $this->respond($result);
     }
 
-    public function updateStoreSocials(Request $request): Response
+    public function updateStoreSocials(UpdateStoreSocialRequest $request): Response
     {
         $storeId   = (int) $request->route('id');
         $facebook  = $request->input('facebook');
@@ -73,7 +77,7 @@ class StoreController extends Controller
         return $this->respond($result);
     }
 
-    public function updateStoreAvatar(Request $request): Response
+    public function updateStoreAvatar(UpdateStoreAvatarRequest $request): Response
     {
         $storeId   = (int) $request->route('id');
         $newAvatar = $request->input('url');
@@ -125,7 +129,7 @@ class StoreController extends Controller
         return $this->respond($result);
     }
 
-    public function createCoupon(Request $request): Response
+    public function createCoupon(CreateCouponRequest $request): Response
     {
         $storeId  = (int) $request->route('id');
         $discount = $request->input('discount');
@@ -144,7 +148,7 @@ class StoreController extends Controller
         return $this->respond($result);
     }
 
-    public function updateCoupon(Request $request): Response
+    public function updateCoupon(UpdateCouponRequest $request): Response
     {
         $couponId = (int) $request->route('id');
         $discount = $request->input('discount');
@@ -197,7 +201,7 @@ class StoreController extends Controller
         return $this->respond($result);
     }
 
-    public function findStoreCustomers(Request $request): Response
+    public function findStoreCustomers(FindStoreCustomerRequest $request): Response
     {
         $storeId = (int) $request->route('id');
         $type    = $request->input('type');
