@@ -7,7 +7,6 @@ namespace App\Providers;
 use App\Contracts\SessionInterface;
 use App\Session\Drivers\FileDriver;
 use App\Session\Drivers\RedisDriver;
-use App\Session\SessionManager;
 
 class SessionServiceProvider extends ServiceProvider
 {
@@ -16,26 +15,26 @@ class SessionServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->container()
-            ->singleton(
-                SessionInterface::class,
-                function () {
+        $app = $this->app;
 
-                    $driver = $this->config()
-                        ->get('session.driver', 'file');
+        $driver = $app->config()->get('session.driver');
 
-                    return match ($driver) {
+        $app->singleton(
+            SessionInterface::class,
+            function () use ($app, $driver) {
 
-                        'file' => $this->container()->get(FileDriver::class),
+                return match ($driver) {
 
-                        'redis' => $this->container()->get(RedisDriver::class),
+                    'file' => $app->get(FileDriver::class),
 
-                        default => throw new \RuntimeException(
-                            "Unsupported session driver [{$driver}]."
-                        ),
-                    };
-                }
-            );
+                    'redis' => $app->get(RedisDriver::class),
+
+                    default => throw new \RuntimeException(
+                        "Unsupported session driver [{$driver}]."
+                    ),
+                };
+            }
+        );
     }
 
     /**
@@ -43,8 +42,8 @@ class SessionServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->container()
-            ->get(SessionInterface::class)
-            ->start();
+        $app = $this->app;
+
+        $app->get(SessionInterface::class)->start();
     }
 }

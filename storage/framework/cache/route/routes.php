@@ -32,6 +32,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.test.',
         ),
         '/api/test/redis' => 
         array (
@@ -58,6 +59,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.test.',
         ),
         '/api/test/event' => 
         array (
@@ -84,6 +86,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.test.',
         ),
         '/api/cart' => 
         array (
@@ -130,6 +133,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.cart.',
         ),
         '/api/cart/count-user' => 
         array (
@@ -176,6 +180,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.cart.',
         ),
         '/api/cart/count-all' => 
         array (
@@ -222,6 +227,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.cart.',
         ),
         '/api/cart/users' => 
         array (
@@ -268,6 +274,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.cart.',
         ),
         '/api/category' => 
         array (
@@ -294,6 +301,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.category.',
         ),
         '/api/category/group' => 
         array (
@@ -320,6 +328,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.category.',
         ),
         '/api/category/count' => 
         array (
@@ -366,6 +375,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.category.',
         ),
         '/api/mail/count' => 
         array (
@@ -400,6 +410,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.mail.',
         ),
         '/api/notification' => 
         array (
@@ -447,6 +458,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.notification.',
         ),
         '/api/notification/count-all' => 
         array (
@@ -493,6 +505,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.notification.',
         ),
         '/api/notification/count-user' => 
         array (
@@ -540,6 +553,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.notification.',
         ),
         '/api/notification/count-unread' => 
         array (
@@ -587,6 +601,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.notification.',
         ),
         '/api/notification/unread' => 
         array (
@@ -634,6 +649,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.notification.',
         ),
         '/api/order/sales-summary' => 
         array (
@@ -681,6 +697,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.order.',
         ),
         '/api/product' => 
         array (
@@ -707,6 +724,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.product.',
         ),
         '/api/product/recent' => 
         array (
@@ -733,6 +751,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.product.',
         ),
         '/api/product/featured' => 
         array (
@@ -759,6 +778,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.product.',
         ),
         '/api/product/top-selling' => 
         array (
@@ -785,6 +805,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.product.',
         ),
         '/api/product/price-range' => 
         array (
@@ -811,6 +832,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.product.',
         ),
         '/api/product/price-min' => 
         array (
@@ -837,6 +859,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.product.',
         ),
         '/api/product/price-max' => 
         array (
@@ -863,6 +886,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.product.',
         ),
         '/api/product/category/group' => 
         array (
@@ -889,6 +913,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.product.',
         ),
         '/api/store/count' => 
         array (
@@ -935,6 +960,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.store.',
         ),
         '/api/user/count' => 
         array (
@@ -981,6 +1007,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/wallet/payment-reference' => 
         array (
@@ -1007,6 +1034,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wallet/payment-user' => 
         array (
@@ -1054,6 +1082,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wallet/payment-type' => 
         array (
@@ -1100,6 +1129,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wallet/payment-status' => 
         array (
@@ -1146,6 +1176,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wallet/payout-status' => 
         array (
@@ -1192,6 +1223,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wishlist' => 
         array (
@@ -1238,6 +1270,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wishlist.',
         ),
       ),
       'PUT' => 
@@ -1287,6 +1320,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.cart.',
         ),
         '/api/notification/mark-read' => 
         array (
@@ -1334,6 +1368,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.notification.',
         ),
         '/api/user/password-reset' => 
         array (
@@ -1360,6 +1395,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/update' => 
         array (
@@ -1394,6 +1430,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/profile' => 
         array (
@@ -1428,6 +1465,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/social' => 
         array (
@@ -1462,6 +1500,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/password-change' => 
         array (
@@ -1496,6 +1535,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/billing' => 
         array (
@@ -1542,6 +1582,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/wallet/details-update' => 
         array (
@@ -1588,6 +1629,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wishlist' => 
         array (
@@ -1634,6 +1676,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wishlist.',
         ),
       ),
       'DELETE' => 
@@ -1683,6 +1726,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.cart.',
         ),
         '/api/media/bulk' => 
         array (
@@ -1730,6 +1774,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.media.',
         ),
         '/api/user/unsubscribe' => 
         array (
@@ -1764,6 +1809,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/wishlist/clear' => 
         array (
@@ -1810,6 +1856,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wishlist.',
         ),
       ),
       'POST' => 
@@ -1859,6 +1906,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.category.',
         ),
         '/api/checkout' => 
         array (
@@ -1905,6 +1953,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.checkout.',
         ),
         '/api/link' => 
         array (
@@ -1952,6 +2001,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.link.',
         ),
         '/api/mail/send' => 
         array (
@@ -1998,6 +2048,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.mail.',
         ),
         '/api/notification' => 
         array (
@@ -2032,6 +2083,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.notification.',
         ),
         '/api/store' => 
         array (
@@ -2078,6 +2130,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.store.',
         ),
         '/api/user/register' => 
         array (
@@ -2104,6 +2157,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/login' => 
         array (
@@ -2130,6 +2184,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/otp' => 
         array (
@@ -2156,6 +2211,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/logout' => 
         array (
@@ -2182,6 +2238,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/contact' => 
         array (
@@ -2208,6 +2265,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/user/subscribe' => 
         array (
@@ -2242,6 +2300,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.user.',
         ),
         '/api/wallet/fund' => 
         array (
@@ -2288,6 +2347,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wallet/payment-verify' => 
         array (
@@ -2314,6 +2374,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wallet/fund-redeem' => 
         array (
@@ -2360,6 +2421,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wallet/fund-request' => 
         array (
@@ -2406,6 +2468,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wallet/transfer-single' => 
         array (
@@ -2452,6 +2515,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
         '/api/wallet/transfer-bulk' => 
         array (
@@ -2498,6 +2562,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'api.wallet.',
         ),
       ),
     ),
@@ -2505,7 +2570,7 @@ return array (
     array (
       'POST' => 
       array (
-        'api/cart' => 
+        'api/cart/product' => 
         array (
           0 => 
           array (
@@ -2554,9 +2619,10 @@ return array (
               'id' => '[0-9]+',
               'quantity' => '[0-9]+',
             ),
+            'namePrefix' => 'api.cart.',
           ),
         ),
-        'api/product' => 
+        'api/product/store' => 
         array (
           0 => 
           array (
@@ -2604,8 +2670,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.product.',
           ),
-          1 => 
+        ),
+        'api/product' => 
+        array (
+          0 => 
           array (
             'method' => 'POST',
             'path' => '/api/product/{id}/review',
@@ -2651,6 +2721,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.product.',
           ),
         ),
         'api/store' => 
@@ -2701,9 +2772,10 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
         ),
-        'api/wishlist' => 
+        'api/wishlist/product' => 
         array (
           0 => 
           array (
@@ -2751,12 +2823,13 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.wishlist.',
           ),
         ),
       ),
       'PUT' => 
       array (
-        'api/cart' => 
+        'api/cart/product' => 
         array (
           0 => 
           array (
@@ -2805,6 +2878,7 @@ return array (
               'id' => '[0-9]+',
               'quantity' => '[0-9]+',
             ),
+            'namePrefix' => 'api.cart.',
           ),
         ),
         'api/category' => 
@@ -2855,9 +2929,10 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.category.',
           ),
         ),
-        'api/link' => 
+        'api/link/product' => 
         array (
           0 => 
           array (
@@ -2906,8 +2981,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.link.',
           ),
-          1 => 
+        ),
+        'api/link' => 
+        array (
+          0 => 
           array (
             'method' => 'PUT',
             'path' => '/api/link/{id}',
@@ -2954,6 +3033,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.link.',
           ),
         ),
         'api/media' => 
@@ -3004,6 +3084,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.media.',
           ),
         ),
         'api/order' => 
@@ -3054,8 +3135,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.order.',
           ),
-          1 => 
+        ),
+        'api/order/item' => 
+        array (
+          0 => 
           array (
             'method' => 'PUT',
             'path' => '/api/order/item/{id}/status/{status}',
@@ -3101,6 +3186,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.order.',
           ),
         ),
         'api/product' => 
@@ -3152,6 +3238,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.product.',
           ),
           1 => 
           array (
@@ -3199,9 +3286,10 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.product.',
           ),
         ),
-        'api/store' => 
+        'api/store/coupon' => 
         array (
           0 => 
           array (
@@ -3249,8 +3337,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
-          1 => 
+        ),
+        'api/store' => 
+        array (
+          0 => 
           array (
             'method' => 'PUT',
             'path' => '/api/store/{id}',
@@ -3296,8 +3388,9 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
-          2 => 
+          1 => 
           array (
             'method' => 'PUT',
             'path' => '/api/store/{id}/socials',
@@ -3343,8 +3436,9 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
-          3 => 
+          2 => 
           array (
             'method' => 'PUT',
             'path' => '/api/store/{id}/avatar',
@@ -3390,8 +3484,9 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
-          4 => 
+          3 => 
           array (
             'method' => 'PUT',
             'path' => '/api/store/{id}/status/{status}',
@@ -3437,6 +3532,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
         ),
         'api/user' => 
@@ -3487,6 +3583,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.user.',
           ),
         ),
       ),
@@ -3540,6 +3637,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.cart.',
           ),
         ),
         'api/category' => 
@@ -3590,9 +3688,10 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.category.',
           ),
         ),
-        'api/link' => 
+        'api/link/product' => 
         array (
           0 => 
           array (
@@ -3641,8 +3740,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.link.',
           ),
-          1 => 
+        ),
+        'api/link' => 
+        array (
+          0 => 
           array (
             'method' => 'DELETE',
             'path' => '/api/link/{id}',
@@ -3689,6 +3792,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.link.',
           ),
         ),
         'api/mail' => 
@@ -3739,9 +3843,10 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.mail.',
           ),
         ),
-        'api/media' => 
+        'api/media/product' => 
         array (
           0 => 
           array (
@@ -3790,8 +3895,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.media.',
           ),
-          1 => 
+        ),
+        'api/media' => 
+        array (
+          0 => 
           array (
             'method' => 'DELETE',
             'path' => '/api/media/{id}',
@@ -3838,6 +3947,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.media.',
           ),
         ),
         'api/order' => 
@@ -3888,6 +3998,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.order.',
           ),
         ),
         'api/product' => 
@@ -3939,6 +4050,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.product.',
           ),
         ),
         'api/store' => 
@@ -3989,55 +4101,9 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
           1 => 
-          array (
-            'method' => 'DELETE',
-            'path' => '/api/store/coupon/{id}',
-            'controller' => 'App\\Http\\Controllers\\Api\\StoreController',
-            'action' => 'deleteSingleCoupon',
-            'middlewares' => 
-            array (
-              0 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\JwtMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                ),
-              ),
-              1 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\RateLimitMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'scope' => 'api',
-                  'user' => 60,
-                  'guest' => 20,
-                ),
-              ),
-              2 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\RoleMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'role' => 
-                  array (
-                    0 => 'vendor',
-                  ),
-                ),
-              ),
-            ),
-            'name' => 'api.store.deletecoupon',
-            'pattern' => '#^/api/store/coupon/(?P<id>[0-9]+)$#',
-            'constraints' => 
-            array (
-              'id' => '[0-9]+',
-            ),
-          ),
-          2 => 
           array (
             'method' => 'DELETE',
             'path' => '/api/store/{id}/coupon',
@@ -4083,6 +4149,58 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
+          ),
+        ),
+        'api/store/coupon' => 
+        array (
+          0 => 
+          array (
+            'method' => 'DELETE',
+            'path' => '/api/store/coupon/{id}',
+            'controller' => 'App\\Http\\Controllers\\Api\\StoreController',
+            'action' => 'deleteSingleCoupon',
+            'middlewares' => 
+            array (
+              0 => 
+              array (
+                0 => 'App\\Http\\Middlewares\\JwtMiddleware',
+                1 => 'handle',
+                2 => 
+                array (
+                ),
+              ),
+              1 => 
+              array (
+                0 => 'App\\Http\\Middlewares\\RateLimitMiddleware',
+                1 => 'handle',
+                2 => 
+                array (
+                  'scope' => 'api',
+                  'user' => 60,
+                  'guest' => 20,
+                ),
+              ),
+              2 => 
+              array (
+                0 => 'App\\Http\\Middlewares\\RoleMiddleware',
+                1 => 'handle',
+                2 => 
+                array (
+                  'role' => 
+                  array (
+                    0 => 'vendor',
+                  ),
+                ),
+              ),
+            ),
+            'name' => 'api.store.deletecoupon',
+            'pattern' => '#^/api/store/coupon/(?P<id>[0-9]+)$#',
+            'constraints' => 
+            array (
+              'id' => '[0-9]+',
+            ),
+            'namePrefix' => 'api.store.',
           ),
         ),
         'api/user' => 
@@ -4133,9 +4251,10 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.user.',
           ),
         ),
-        'api/wishlist' => 
+        'api/wishlist/product' => 
         array (
           0 => 
           array (
@@ -4183,12 +4302,13 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.wishlist.',
           ),
         ),
       ),
       'GET' => 
       array (
-        'api/category' => 
+        'api/category/subcategories' => 
         array (
           0 => 
           array (
@@ -4235,9 +4355,10 @@ return array (
             'constraints' => 
             array (
             ),
+            'namePrefix' => 'api.category.',
           ),
         ),
-        'api/link' => 
+        'api/link/product' => 
         array (
           0 => 
           array (
@@ -4286,8 +4407,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.link.',
           ),
-          1 => 
+        ),
+        'api/link' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/link/{id}',
@@ -4334,9 +4459,10 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.link.',
           ),
         ),
-        'api/mail' => 
+        'api/mail/inbox' => 
         array (
           0 => 
           array (
@@ -4372,8 +4498,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.mail.',
           ),
-          1 => 
+        ),
+        'api/mail/outbox' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/mail/outbox/{page}',
@@ -4407,8 +4537,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.mail.',
           ),
-          2 => 
+        ),
+        'api/mail' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/mail/{id}',
@@ -4442,9 +4576,10 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.mail.',
           ),
         ),
-        'api/media' => 
+        'api/media/product' => 
         array (
           0 => 
           array (
@@ -4472,8 +4607,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.media.',
           ),
-          1 => 
+        ),
+        'api/media' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/media/{id}',
@@ -4499,6 +4638,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.media.',
           ),
         ),
         'api/order' => 
@@ -4549,8 +4689,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.order.',
           ),
-          1 => 
+        ),
+        'api/order/page' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/order/page/{page}',
@@ -4596,8 +4740,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.order.',
           ),
-          2 => 
+        ),
+        'api/order/status' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/order/status/{status}/page/{page}',
@@ -4643,8 +4791,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.order.',
           ),
-          3 => 
+        ),
+        'api/order/user' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/order/user/page/{page}',
@@ -4690,8 +4842,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.order.',
           ),
-          4 => 
+        ),
+        'api/order/store' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/order/store/{id}/page/{page}',
@@ -4738,8 +4894,9 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.order.',
           ),
-          5 => 
+          1 => 
           array (
             'method' => 'GET',
             'path' => '/api/order/store/{id}/status/{status}/page/{page}',
@@ -4786,8 +4943,12 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.order.',
           ),
-          6 => 
+        ),
+        'api/order/track' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/order/track/{code}',
@@ -4832,6 +4993,7 @@ return array (
             'constraints' => 
             array (
             ),
+            'namePrefix' => 'api.order.',
           ),
         ),
         'api/product' => 
@@ -4862,6 +5024,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.product.',
           ),
           1 => 
           array (
@@ -4889,8 +5052,12 @@ return array (
             array (
               'category' => '[a-zA-Z][a-zA-Z0-9_-]*',
             ),
+            'namePrefix' => 'api.product.',
           ),
-          2 => 
+        ),
+        'api/product/store' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/product/store/{id}',
@@ -4916,8 +5083,9 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.product.',
           ),
-          3 => 
+          1 => 
           array (
             'method' => 'GET',
             'path' => '/api/product/store/{id}/category/{category}',
@@ -4943,8 +5111,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.product.',
           ),
-          4 => 
+        ),
+        'api/product/search' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/product/search/{query}',
@@ -4969,8 +5141,12 @@ return array (
             'constraints' => 
             array (
             ),
+            'namePrefix' => 'api.product.',
           ),
-          5 => 
+        ),
+        'api/product/color' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/product/color/{color}',
@@ -4995,6 +5171,7 @@ return array (
             'constraints' => 
             array (
             ),
+            'namePrefix' => 'api.product.',
           ),
         ),
         'api/store' => 
@@ -5045,103 +5222,9 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
           1 => 
-          array (
-            'method' => 'GET',
-            'path' => '/api/store/status/{status}/page/{page}',
-            'controller' => 'App\\Http\\Controllers\\Api\\StoreController',
-            'action' => 'findByStatus',
-            'middlewares' => 
-            array (
-              0 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\JwtMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                ),
-              ),
-              1 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\RateLimitMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'scope' => 'api',
-                  'user' => 60,
-                  'guest' => 20,
-                ),
-              ),
-              2 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\RoleMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'role' => 
-                  array (
-                    0 => 'admin',
-                  ),
-                ),
-              ),
-            ),
-            'name' => 'api.store.findstatus',
-            'pattern' => '#^/api/store/status/(?P<status>[^/]+)/page/(?P<page>[0-9]+)$#',
-            'constraints' => 
-            array (
-              'page' => '[0-9]+',
-            ),
-          ),
-          2 => 
-          array (
-            'method' => 'GET',
-            'path' => '/api/store/user/{id}/page/{page}',
-            'controller' => 'App\\Http\\Controllers\\Api\\StoreController',
-            'action' => 'findByUser',
-            'middlewares' => 
-            array (
-              0 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\JwtMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                ),
-              ),
-              1 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\RateLimitMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'scope' => 'api',
-                  'user' => 60,
-                  'guest' => 20,
-                ),
-              ),
-              2 => 
-              array (
-                0 => 'App\\Http\\Middlewares\\RoleMiddleware',
-                1 => 'handle',
-                2 => 
-                array (
-                  'role' => 
-                  array (
-                    0 => 'admin',
-                  ),
-                ),
-              ),
-            ),
-            'name' => 'api.store.finduser',
-            'pattern' => '#^/api/store/user/(?P<id>[0-9]+)/page/(?P<page>[0-9]+)$#',
-            'constraints' => 
-            array (
-              'id' => '[0-9]+',
-              'page' => '[0-9]+',
-            ),
-          ),
-          3 => 
           array (
             'method' => 'GET',
             'path' => '/api/store/{id}/coupon/page/{page}',
@@ -5188,8 +5271,9 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
-          4 => 
+          2 => 
           array (
             'method' => 'GET',
             'path' => '/api/store/{id}/coupon/status/{status}/page/{page}',
@@ -5236,8 +5320,9 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
-          5 => 
+          3 => 
           array (
             'method' => 'GET',
             'path' => '/api/store/{id}/customer',
@@ -5283,8 +5368,9 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
-          6 => 
+          4 => 
           array (
             'method' => 'GET',
             'path' => '/api/store/{id}/coupon/{code}',
@@ -5318,9 +5404,113 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.store.',
           ),
         ),
-        'api/user' => 
+        'api/store/status' => 
+        array (
+          0 => 
+          array (
+            'method' => 'GET',
+            'path' => '/api/store/status/{status}/page/{page}',
+            'controller' => 'App\\Http\\Controllers\\Api\\StoreController',
+            'action' => 'findByStatus',
+            'middlewares' => 
+            array (
+              0 => 
+              array (
+                0 => 'App\\Http\\Middlewares\\JwtMiddleware',
+                1 => 'handle',
+                2 => 
+                array (
+                ),
+              ),
+              1 => 
+              array (
+                0 => 'App\\Http\\Middlewares\\RateLimitMiddleware',
+                1 => 'handle',
+                2 => 
+                array (
+                  'scope' => 'api',
+                  'user' => 60,
+                  'guest' => 20,
+                ),
+              ),
+              2 => 
+              array (
+                0 => 'App\\Http\\Middlewares\\RoleMiddleware',
+                1 => 'handle',
+                2 => 
+                array (
+                  'role' => 
+                  array (
+                    0 => 'admin',
+                  ),
+                ),
+              ),
+            ),
+            'name' => 'api.store.findstatus',
+            'pattern' => '#^/api/store/status/(?P<status>[^/]+)/page/(?P<page>[0-9]+)$#',
+            'constraints' => 
+            array (
+              'page' => '[0-9]+',
+            ),
+            'namePrefix' => 'api.store.',
+          ),
+        ),
+        'api/store/user' => 
+        array (
+          0 => 
+          array (
+            'method' => 'GET',
+            'path' => '/api/store/user/{id}/page/{page}',
+            'controller' => 'App\\Http\\Controllers\\Api\\StoreController',
+            'action' => 'findByUser',
+            'middlewares' => 
+            array (
+              0 => 
+              array (
+                0 => 'App\\Http\\Middlewares\\JwtMiddleware',
+                1 => 'handle',
+                2 => 
+                array (
+                ),
+              ),
+              1 => 
+              array (
+                0 => 'App\\Http\\Middlewares\\RateLimitMiddleware',
+                1 => 'handle',
+                2 => 
+                array (
+                  'scope' => 'api',
+                  'user' => 60,
+                  'guest' => 20,
+                ),
+              ),
+              2 => 
+              array (
+                0 => 'App\\Http\\Middlewares\\RoleMiddleware',
+                1 => 'handle',
+                2 => 
+                array (
+                  'role' => 
+                  array (
+                    0 => 'admin',
+                  ),
+                ),
+              ),
+            ),
+            'name' => 'api.store.finduser',
+            'pattern' => '#^/api/store/user/(?P<id>[0-9]+)/page/(?P<page>[0-9]+)$#',
+            'constraints' => 
+            array (
+              'id' => '[0-9]+',
+              'page' => '[0-9]+',
+            ),
+            'namePrefix' => 'api.store.',
+          ),
+        ),
+        'api/user/role' => 
         array (
           0 => 
           array (
@@ -5368,8 +5558,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'api.user.',
           ),
-          1 => 
+        ),
+        'api/user' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/api/user/{id}/doc',
@@ -5415,6 +5609,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'api.user.',
           ),
         ),
       ),
@@ -5467,6 +5662,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'auth.',
         ),
         '/auth/user/register' => 
         array (
@@ -5509,6 +5705,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'auth.',
         ),
         '/auth/admin/login' => 
         array (
@@ -5551,6 +5748,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'auth.',
         ),
         '/auth/admin/verify' => 
         array (
@@ -5593,6 +5791,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'auth.',
         ),
         '/auth/admin/update' => 
         array (
@@ -5635,6 +5834,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'auth.',
         ),
         '/admin/dashboard' => 
         array (
@@ -5687,6 +5887,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.admin.',
         ),
         '/admin/mail/compose' => 
         array (
@@ -5739,6 +5940,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.admin.',
         ),
         '/admin/notification' => 
         array (
@@ -5791,6 +5993,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.admin.',
         ),
         '/admin/profile' => 
         array (
@@ -5843,6 +6046,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.admin.',
         ),
         '/vendor/dashboard' => 
         array (
@@ -5895,6 +6099,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.vendor.',
         ),
         '/vendor/mail/compose' => 
         array (
@@ -5947,6 +6152,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.vendor.',
         ),
         '/vendor/notification' => 
         array (
@@ -5999,6 +6205,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.vendor.',
         ),
         '/vendor/profile' => 
         array (
@@ -6051,6 +6258,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.vendor.',
         ),
         '/vendor/store/create' => 
         array (
@@ -6103,6 +6311,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.vendor.',
         ),
         '/vendor/stores' => 
         array (
@@ -6155,6 +6364,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.vendor.',
         ),
         '/vendor/wallet' => 
         array (
@@ -6207,6 +6417,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.vendor.',
         ),
         '/vendor/payouts' => 
         array (
@@ -6259,6 +6470,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.vendor.',
         ),
         '/' => 
         array (
@@ -6293,6 +6505,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/about' => 
         array (
@@ -6327,6 +6540,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/brands' => 
         array (
@@ -6361,6 +6575,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/cart' => 
         array (
@@ -6395,6 +6610,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/contact' => 
         array (
@@ -6429,6 +6645,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/delivery' => 
         array (
@@ -6463,6 +6680,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/faq' => 
         array (
@@ -6497,6 +6715,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/orders' => 
         array (
@@ -6531,6 +6750,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/privacy' => 
         array (
@@ -6565,6 +6785,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/profile' => 
         array (
@@ -6599,6 +6820,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/returns' => 
         array (
@@ -6633,6 +6855,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/support' => 
         array (
@@ -6667,6 +6890,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/terms' => 
         array (
@@ -6701,6 +6925,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/testimonials' => 
         array (
@@ -6735,6 +6960,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/track' => 
         array (
@@ -6769,6 +6995,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/wallet' => 
         array (
@@ -6803,6 +7030,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/warranty' => 
         array (
@@ -6837,6 +7065,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
         '/wishlist' => 
         array (
@@ -6871,6 +7100,7 @@ return array (
           'constraints' => 
           array (
           ),
+          'namePrefix' => 'web.public.',
         ),
       ),
     ),
@@ -6878,7 +7108,7 @@ return array (
     array (
       'GET' => 
       array (
-        'admin' => 
+        'admin/mail' => 
         array (
           0 => 
           array (
@@ -6932,8 +7162,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
-          1 => 
+        ),
+        'admin/mail/outbox' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/admin/mail/outbox/page/{page}',
@@ -6985,8 +7219,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
-          2 => 
+        ),
+        'admin/mail/inbox' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/admin/mail/inbox/page/{page}',
@@ -7038,8 +7276,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
-          3 => 
+        ),
+        'admin/order/status' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/admin/order/status/{status}/page/{page}',
@@ -7091,8 +7333,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
-          4 => 
+        ),
+        'admin/order' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/admin/order/{id}',
@@ -7144,8 +7390,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
-          5 => 
+        ),
+        'admin/payouts/status' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/admin/payouts/status/{status}/page/{page}',
@@ -7197,8 +7447,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
-          6 => 
+        ),
+        'admin/products/page' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/admin/products/page/{page}',
@@ -7250,8 +7504,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
-          7 => 
+        ),
+        'admin/product' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/admin/product/{id}',
@@ -7303,8 +7561,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
-          8 => 
+        ),
+        'admin/stores/status' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/admin/stores/status/{status}/page/{page}',
@@ -7356,8 +7618,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
-          9 => 
+        ),
+        'admin/users/role' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/admin/users/role/{role}/page/{page}',
@@ -7409,9 +7675,10 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.admin.',
           ),
         ),
-        'vendor' => 
+        'vendor/mail' => 
         array (
           0 => 
           array (
@@ -7465,8 +7732,12 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.vendor.',
           ),
-          1 => 
+        ),
+        'vendor/mail/outbox' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/vendor/mail/outbox/page/{page}',
@@ -7518,8 +7789,12 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.vendor.',
           ),
-          2 => 
+        ),
+        'vendor/mail/inbox' => 
+        array (
+          0 => 
           array (
             'method' => 'GET',
             'path' => '/vendor/mail/inbox/page/{page}',
@@ -7571,6 +7846,7 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.vendor.',
           ),
         ),
         'store' => 
@@ -7627,6 +7903,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.store.',
           ),
           1 => 
           array (
@@ -7680,6 +7957,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.store.',
           ),
           2 => 
           array (
@@ -7733,6 +8011,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.store.',
           ),
           3 => 
           array (
@@ -7787,6 +8066,7 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.store.',
           ),
           4 => 
           array (
@@ -7841,6 +8121,7 @@ return array (
               'id' => '[0-9]+',
               'pid' => '[0-9]+',
             ),
+            'namePrefix' => 'web.store.',
           ),
           5 => 
           array (
@@ -7895,6 +8176,7 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.store.',
           ),
           6 => 
           array (
@@ -7949,6 +8231,7 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.store.',
           ),
           7 => 
           array (
@@ -8002,6 +8285,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.store.',
           ),
           8 => 
           array (
@@ -8056,6 +8340,7 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.store.',
           ),
           9 => 
           array (
@@ -8091,6 +8376,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
           10 => 
           array (
@@ -8127,6 +8413,7 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
           11 => 
           array (
@@ -8163,6 +8450,7 @@ return array (
               'id' => '[0-9]+',
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
         ),
         'page' => 
@@ -8201,9 +8489,10 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
         ),
-        'brands' => 
+        'brands/page' => 
         array (
           0 => 
           array (
@@ -8239,6 +8528,7 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
         ),
         'order' => 
@@ -8277,9 +8567,10 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
         ),
-        'orders' => 
+        'orders/page' => 
         array (
           0 => 
           array (
@@ -8315,6 +8606,7 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
         ),
         'product' => 
@@ -8353,6 +8645,7 @@ return array (
             array (
               'id' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
           1 => 
           array (
@@ -8387,6 +8680,7 @@ return array (
             'constraints' => 
             array (
             ),
+            'namePrefix' => 'web.public.',
           ),
           2 => 
           array (
@@ -8422,6 +8716,7 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
         ),
         'products' => 
@@ -8460,9 +8755,10 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
         ),
-        'wishlist' => 
+        'wishlist/page' => 
         array (
           0 => 
           array (
@@ -8498,6 +8794,7 @@ return array (
             array (
               'page' => '[0-9]+',
             ),
+            'namePrefix' => 'web.public.',
           ),
         ),
       ),

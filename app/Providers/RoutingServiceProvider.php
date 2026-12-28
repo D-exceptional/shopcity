@@ -15,16 +15,15 @@ class RoutingServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $app = $this->app;
+
         /*
         |--------------------------------------------------------------------------
         | Router
         |--------------------------------------------------------------------------
         */
 
-        $this->container()
-            ->singleton(
-                Router::class
-            );
+        $app->singleton(Router::class);
 
         /*
         |--------------------------------------------------------------------------
@@ -32,10 +31,7 @@ class RoutingServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        $this->container()
-            ->singleton(
-                RouteLoader::class
-            );
+        $app->singleton(RouteLoader::class);
 
         /*
         |--------------------------------------------------------------------------
@@ -43,14 +39,13 @@ class RoutingServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        $this->container()
-            ->singleton(
-                UrlGenerator::class,
-                fn () =>
-                    new UrlGenerator(
-                        $this->container()->get(Router::class)
-                    )
-            );
+        $app->singleton(
+            UrlGenerator::class,
+            fn () =>
+                new UrlGenerator(
+                    $app->get(Router::class)
+                )
+        );
     }
 
     /**
@@ -58,8 +53,8 @@ class RoutingServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->container()
-            ->get(RouteLoader::class)
-            ->load();
+        $app = $this->app;
+
+        $app->get(RouteLoader::class)->load();
     }
 }

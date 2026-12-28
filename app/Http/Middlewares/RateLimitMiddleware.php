@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middlewares;
 
 use App\Http\Request;
+use App\Http\Response;
 use App\Redis\Redis;
 use App\Redis\RedisStore;
 use App\Exceptions\MiddlewareException;
@@ -69,14 +70,24 @@ class RateLimitMiddleware extends RedisStore
                 $message,
                 429,
                 [
-                    'X-RateLimit-Limit'     => (int)$limit,
-                    'X-RateLimit-Remaining' => (int)$remaining,
-                    'X-RateLimit-Reset'     => (int)$reset,
+                    'X-RateLimit-Limit'     => (string) $limit,
+                    'X-RateLimit-Remaining' => (string) $remaining,
+                    'X-RateLimit-Reset'     => (string) $reset,
+                    'Retry-After'           => (string) $reset,
                 ]
             );
         }
 
         // Continue pipeline
-        return $next($request);
+        $response = $next($request);
+
+        if ($response instanceof Response) {
+            $response->header('X-RateLimit-Limit', (string) $limit);
+            $response->header('X-RateLimit-Remaining', (string) $remaining);
+            $response->header('X-RateLimit-Reset', (string) $reset);
+        }
+
+        return $response;
+        // return $next($request);
     }
 }

@@ -17,28 +17,28 @@ class RequestServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $app = $this->app;
+
         /*
         |--------------------------------------------------------------------------
         | Request
         |--------------------------------------------------------------------------
         */
 
-        $this->container()
-            ->singleton(
-                Request::class, 
-                function () {
-                    return Request::capture();
-                }
-            );
+        $app->singleton(
+            Request::class, 
+            function () {
+                return Request::capture();
+            }
+        );
 
-        // Alias, so $container->get('request') still work
-        $this->container()
-            ->singleton(
-                'request', 
-                function () {
-                    return $this->container()->get(Request::class);
-                }
-            );
+        // Alias, so $app->get('request') still work
+        $app->singleton(
+            'request', 
+            function () {
+                return $app->get(Request::class);
+            }
+        );
 
         /*
         |--------------------------------------------------------------------------
@@ -46,13 +46,12 @@ class RequestServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        $this->container()
-            ->bind(
-                Response::class,
-                fn () => new Response(
-                    $this->container()->get(View::class)
-                )
-            );
+        $app->bind(
+            Response::class,
+            fn () => new Response(
+                $app->get(View::class)
+            )
+        );
 
         /*
         |--------------------------------------------------------------------------
@@ -60,10 +59,7 @@ class RequestServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        $this->container()
-            ->singleton(
-                ResponseEmitter::class
-            );
+        $app->singleton(ResponseEmitter::class);
 
         /*
         |--------------------------------------------------------------------------
@@ -71,10 +67,7 @@ class RequestServiceProvider extends ServiceProvider
         |--------------------------------------------------------------------------
         */
 
-        $this->container()
-            ->singleton(
-                Kernel::class
-            );
+        $app->singleton(Kernel::class);
     }
 
     /**

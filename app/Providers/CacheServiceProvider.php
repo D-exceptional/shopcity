@@ -17,28 +17,28 @@ class CacheServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->container()
-            ->singleton(
-                CacheInterface::class,
-                function () {
+        $app = $this->app;
 
-                    $driver = $this->config()
-                        ->get('cache.driver', 'file');
+        $driver = $app->config()->get('cache.driver');
 
-                    return match ($driver) {
+        $app->singleton(
+            CacheInterface::class,
+            function () use ($app, $driver) {
 
-                        'apcu' =>  $this->container()->get(ApcuDriver::class),
+                return match ($driver) {
 
-                        'file' =>  $this->container()->get(FileDriver::class),
+                    'apcu' =>  $app->get(ApcuDriver::class),
 
-                        'redis' =>  $this->container()->get(RedisDriver::class),
+                    'file' =>  $app->get(FileDriver::class),
 
-                        default => throw new \RuntimeException(
-                            "Unsupported cache driver [{$driver}]."
-                        ),
-                    };
-                }
-            );
+                    'redis' => $app->get(RedisDriver::class),
+
+                    default => throw new \RuntimeException(
+                        "Unsupported cache driver [{$driver}]."
+                    ),
+                };
+            }
+        );
     }
 
     /**

@@ -10,7 +10,8 @@ class MethodNotAllowedException extends Exception
 {
     public function __construct(
         string $message = 'Method not allowed',
-        public int $status = 405
+        public int $status = 405,
+        public array $allowedMethods = []
     ) {
         parent::__construct($message, $this->status);
     }

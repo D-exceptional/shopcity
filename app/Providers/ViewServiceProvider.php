@@ -21,49 +21,27 @@ class ViewServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->container()
-            ->singleton(
-                View::class
-            );
+        $app = $this->app;
+
+        $app->singleton(View::class);
     }
 
     public function boot(): void
     {
-        $view = $this->container()
-            ->get(View::class);
+        $app = $this->app;
 
-        $session = $this->container()
-            ->get(SessionInterface::class);
-
-        $cache = $this->container()
-            ->get(CacheInterface::class);
-
-        $currencyManager = $this->container()
-            ->get(CurrencyManager::class);
-
-        $rateManager = $this->container()
-            ->get(RateManager::class);
-
-        $bankManager = $this->container()
-            ->get(BankManager::class);
-
-        $numberManager = $this->container()
-            ->get(NumberManager::class);
-
-        $timeManager = $this->container()
-            ->get(TimeManager::class);
-
-        $categoryModel = $this->container()
-            ->get(Category::class);
-
-        $cartModel = $this->container()
-            ->get(Cart::class);
-
-        $userModel = $this->container()
-            ->get(User::class);
-
-        $notificationService = $this->container()
-            ->get(NotificationService::class);
+        $view   = $app->get(View::class);
+        $session = $app->get(SessionInterface::class);
+        $cache   = $app->get(CacheInterface::class);
+        $currencyManager = $app->get(CurrencyManager::class);
+        $rateManager   = $app ->get(RateManager::class);
+        $bankManager   = $app->get(BankManager::class);
+        $numberManager = $app->get(NumberManager::class);
+        $timeManager   = $app->get(TimeManager::class);
+        $categoryModel = $app->get(Category::class);
+        $cartModel = $app->get(Cart::class);
+        $userModel = $app->get(User::class);
+        $notificationService = $app->get(NotificationService::class);
 
         // CSRF Token
         $csrfToken = $session->token();
@@ -115,13 +93,11 @@ class ViewServiceProvider extends ServiceProvider
         $notifications = [];
 
         if ($isLoggedIn && $userId !== null) {
-            $notifications =
-                $notificationService->summary($userId);
+            $notifications = $notificationService->summary($userId);
         }
 
         // Get App Data
-        $appData = $this->config()
-            ->get('app');
+        $appData = $app->config()->get('app');
 
         // -----------------------------------------
         // SHARE VIEW DATA GLOBALLY ACROSS APP
@@ -144,17 +120,8 @@ class ViewServiceProvider extends ServiceProvider
         $view->share('lastName', $lastName ?? null);
         $view->share('avatar', $avatar ?? null);
         $view->share('profile', $profile ?? null);
-        $view->share(
-            'allCategories',
-            $allCategories ?? []
-        );
-        $view->share(
-            'groupedCategories',
-            $groupedCategories ?? []
-        );
-        $view->share(
-            'cartCount',
-            $cartCount ?? 0
-        );
+        $view->share('allCategories', $allCategories ?? []);
+        $view->share('groupedCategories', $groupedCategories ?? []);
+        $view->share('cartCount', $cartCount ?? 0);
     }
 }

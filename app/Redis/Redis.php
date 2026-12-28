@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Redis;
 
-use App\Core\Application;
+use App\Core\Config;
 use Predis\Client;
 
 use InvalidArgumentException;
@@ -21,7 +21,7 @@ class Redis
     ];
 
     public function __construct(
-        protected Application $app
+        protected Config $config
     ) {}
 
     // =============================================
@@ -43,8 +43,7 @@ class Redis
         }
 
         // Get Redis configuration
-        $options = $this->app->config()
-            ->get('redis');
+        $options = $this->config->get('redis');
 
         // Attach database index to options
         $options['database'] = $this->databases[$name];

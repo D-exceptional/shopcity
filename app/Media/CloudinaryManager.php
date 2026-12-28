@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Media;
 
-use App\Core\Application;
+use App\Core\Config;
 use App\Core\LogManager;
 use Cloudinary\Cloudinary;
 
@@ -12,19 +12,13 @@ class CloudinaryManager
 {
     protected Cloudinary $cloudinary;
     protected bool $isLocal;
-    protected array $config = [];
+    protected array $configData = [];
     protected string $pemFile;
 
     public function __construct(
-        protected Application $app,
+        protected Config $config,
         protected LogManager $logger,
     ) {
-        $this->config = $this->app
-            ->config()
-            ->get('cloudinary');
-
-        $this->cloudinary = new Cloudinary($this->config);
-
         $this->initialize();
     }
 
@@ -41,11 +35,11 @@ class CloudinaryManager
             )
             || PHP_SAPI === 'cli';
 
-        $this->pemFile = $this->config['pem_file'];
+        $this->configData = $this->config->get('cloudinary');
 
-        $this->logger
-            ->channel('media')
-            ->info('CloudinaryManager initialized');
+        $this->cloudinary = new Cloudinary($this->configData);
+
+        $this->pemFile = $this->configData['pem_file'];
 
         if (!file_exists($this->pemFile)) {
 
@@ -53,6 +47,10 @@ class CloudinaryManager
                 ->channel('media')
                 ->warning("PEM file not found at {$this->pemFile}");
         }
+
+        $this->logger
+            ->channel('media')
+            ->info('CloudinaryManager initialized');
     }
 
     // =========================================

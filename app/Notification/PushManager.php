@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notification;
 
-use App\Core\Application;
+use App\Core\Config;
 use App\Core\LogManager;
 use App\Models\Push;
 
@@ -24,14 +24,11 @@ class PushManager
     private string $projectId;
 
     public function __construct(
-        protected Application $app,
+        protected Config $config,
         protected LogManager $logger,
         protected Push $pushModel
     ) {
-        $this->firebaseConfig = $this->app
-            ->config()
-            ->get('firebase');
-            
+        $this->firebaseConfig = $this->config->get('firebase');
         $this->cacheFile      = $this->firebaseConfig['token_cache'];
         $this->projectId      = $this->firebaseConfig['project_id']
             ?? throw new \RuntimeException(

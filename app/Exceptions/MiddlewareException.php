@@ -11,9 +11,8 @@ class MiddlewareException extends Exception
     public function __construct(
         string $message = 'Request blocked by middleware',
         public int $status = 403,
+        protected array $headers = [],
         public ?string $action = null, 
-        public ?string $redirect = null,
-        protected array $headers = []
     ) {
         parent::__construct($message, $this->status);
     }

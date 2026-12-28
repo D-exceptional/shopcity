@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Session\Drivers;
 
-use App\Core\Application;
+use App\Core\Config;
 use App\Redis\Redis;
 use App\Redis\RedisStore;
 use App\Contracts\SessionInterface;
@@ -17,7 +17,7 @@ class RedisDriver extends RedisStore implements SessionInterface
     protected int $jwtExpireAt;
 
     public function __construct(
-        protected Application $app,
+        protected Config $config,
         Redis $redis,
         protected Jwt $jwt
     ) {
@@ -25,8 +25,7 @@ class RedisDriver extends RedisStore implements SessionInterface
             $redis->session()
         );
 
-        $this->jwtExpireAt = $this->app->config()
-            ->get('jwt.ttl');
+        $this->jwtExpireAt = $this->config->get('jwt.ttl');
     }
 
     public function start(): void

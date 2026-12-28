@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
-use App\Core\Application;
+use App\Core\Config;
 use App\Http\Request;
 use App\Contracts\SessionInterface;
 
 class GuestMiddleware
 {
     public function __construct(
-        protected Application $app,
+        protected Config $config,
         protected SessionInterface $session
     ) {}
 
@@ -37,10 +37,7 @@ class GuestMiddleware
         string $action = 'login'
     ): string {
         
-        return $this->app
-            ->config()
-            ->get(
-                "auth.{$role}.{$action}"
-            );
+        return $this->config
+            ->get("auth.{$role}.{$action}");
     }
 }

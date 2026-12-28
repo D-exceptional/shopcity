@@ -8,6 +8,7 @@ use App\Core\View;
 
 use Closure;
 use JsonException;
+use RuntimeException;
 
 class Response
 {
@@ -16,15 +17,15 @@ class Response
     | Response Types
     |--------------------------------------------------------------------------
     */
-    public const TYPE_HTML             = 'html';
-    public const TYPE_JSON             = 'json';
-    public const TYPE_TEXT             = 'text';
-    public const TYPE_VIEW             = 'view';
-    public const TYPE_EMPTY            = 'empty';
-    public const TYPE_REDIRECT         = 'redirect';
-    public const TYPE_DOWNLOAD         = 'download';
-    public const TYPE_STREAM           = 'stream';
-    public const TYPE_STREAM_DOWNLOAD  = 'stream-download';
+    public const TYPE_HTML            = 'html';
+    public const TYPE_JSON            = 'json';
+    public const TYPE_TEXT            = 'text';
+    public const TYPE_VIEW            = 'view';
+    public const TYPE_EMPTY           = 'empty';
+    public const TYPE_REDIRECT        = 'redirect';
+    public const TYPE_DOWNLOAD        = 'download';
+    public const TYPE_STREAM          = 'stream';
+    public const TYPE_STREAM_DOWNLOAD = 'stream-download';
 
     /**
      * Response body.
@@ -51,7 +52,7 @@ class Response
     protected array $cookies = [];
 
     /**
-     * Stream response
+     * Stream callback.
      */
     protected ?Closure $stream = null;
 
@@ -68,16 +69,34 @@ class Response
     ) {}
 
     /**
-     * Reset response state.
+     * Build a response from values.
+     *
+     * Clones to prevent mutation of the original.
+     * Headers and cookies set before building are
+     * preserved; builder headers overwrite same-name ones.
+     *
+     * @param array<string,string> $headers
      */
-    protected function reset(): void
-    {
-        $this->body = '';
-        $this->status = 200;
-        $this->headers = [];
-        $this->cookies = [];
-        $this->stream = null;
-        $this->type = self::TYPE_HTML;
+    private function make(
+        string $type,
+        string $body = '',
+        int $status = 200,
+        array $headers = [],
+        ?Closure $stream = null
+    ): self {
+
+        $response = clone $this;
+
+        $response->type = $type;
+        $response->body = $body;
+        $response->status = $status;
+        $response->stream = $stream;
+
+        foreach ($headers as $name => $value) {
+            $response->headers[$name] = $value;
+        }
+
+        return $response;
     }
 
     /**
@@ -88,16 +107,12 @@ class Response
         int $status = 200
     ): self {
 
-        $this->reset();
-
-        $this->type = self::TYPE_HTML;
-
-        $this->body = $html;
-        $this->status = $status;
-
-        $this->headers['Content-Type'] = 'text/html; charset=UTF-8';
-
-        return $this;
+        return $this->make(
+            self::TYPE_HTML,
+            $html,
+            $status,
+            ['Content-Type' => 'text/html; charset=UTF-8']
+        );
     }
 
     /**
@@ -111,20 +126,12 @@ class Response
         int $flags = JSON_UNESCAPED_UNICODE
     ): self {
 
-        $this->reset();
-
-        $this->type = self::TYPE_JSON;
-
-        $this->body = json_encode(
-            $data,
-            $flags | JSON_THROW_ON_ERROR
+        return $this->make(
+            self::TYPE_JSON,
+            json_encode($data, $flags | JSON_THROW_ON_ERROR),
+            $status,
+            ['Content-Type' => 'application/json; charset=UTF-8']
         );
-
-        $this->status = $status;
-
-        $this->headers['Content-Type'] = 'application/json; charset=UTF-8';
-
-        return $this;
     }
 
     /**
@@ -135,16 +142,12 @@ class Response
         int $status = 200
     ): self {
 
-        $this->reset();
-
-        $this->type = self::TYPE_TEXT;
-
-        $this->body = $text;
-        $this->status = $status;
-
-        $this->headers['Content-Type'] = 'text/plain; charset=UTF-8';
-
-        return $this;
+        return $this->make(
+            self::TYPE_TEXT,
+            $text,
+            $status,
+            ['Content-Type' => 'text/plain; charset=UTF-8']
+        );
     }
 
     /**
@@ -154,13 +157,11 @@ class Response
         int $status = 204
     ): self {
 
-        $this->reset();
-
-        $this->type = self::TYPE_EMPTY;
-
-        $this->status = $status;
-
-        return $this;
+        return $this->make(
+            self::TYPE_EMPTY,
+            '',
+            $status
+        );
     }
 
     /**
@@ -171,15 +172,12 @@ class Response
         int $status = 302
     ): self {
 
-        $this->reset();
-
-        $this->type = self::TYPE_REDIRECT;
-
-        $this->status = $status;
-
-        $this->headers['Location'] = $url;
-
-        return $this;
+        return $this->make(
+            self::TYPE_REDIRECT,
+            '',
+            $status,
+            ['Location' => $url]
+        );
     }
 
     /**
@@ -191,20 +189,12 @@ class Response
         int $status = 200
     ): self {
 
-        $this->reset();
-
-        $this->type = self::TYPE_VIEW;
-
-        $this->status = $status;
-
-        $this->body = $this->view->render(
-            $view,
-            $data
+        return $this->make(
+            self::TYPE_VIEW,
+            $this->view->render($view, $data),
+            $status,
+            ['Content-Type' => 'text/html; charset=UTF-8']
         );
-
-        $this->headers['Content-Type'] = 'text/html; charset=UTF-8';
-
-        return $this;
     }
 
     /**
@@ -216,54 +206,35 @@ class Response
     ): self {
 
         if (!is_file($file)) {
-            throw new \RuntimeException(
-                "File not found."
-            );
+            throw new RuntimeException('File not found.');
         }
-
-        $this->reset();
-
-        $this->type = self::TYPE_DOWNLOAD;
-
-        $filename ??= basename($file);
-
-        $type = mime_content_type($file);
-
-        $this->status = 200;
-
-        $this->headers = [
-
-            'Content-Type'
-                => $type ?: 'application/octet-stream',
-
-            'Content-Length'
-                => (string) filesize($file),
-
-            'Content-Disposition'
-                => 'attachment; filename="' . $filename . '"',
-
-            'Cache-Control'
-                => 'no-cache',
-
-            'Pragma'
-                => 'public',
-        ];
 
         $content = file_get_contents($file);
 
         if ($content === false) {
-            throw new \RuntimeException(
-                "Unable to read file."
-            );
+            throw new RuntimeException('Unable to read file.');
         }
 
-        $this->body = $content;
+        $filename ??= basename($file);
 
-        return $this;
+        return $this->make(
+            self::TYPE_DOWNLOAD,
+            $content,
+            200,
+            [
+                'Content-Type'        => mime_content_type($file) ?: 'application/octet-stream',
+                'Content-Length'      => (string) filesize($file),
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+                'Cache-Control'       => 'no-cache',
+                'Pragma'              => 'public',
+            ]
+        );
     }
 
     /**
-     * Stream response
+     * Stream response.
+     *
+     * @param array<string,string> $headers
      */
     public function stream(
         Closure $callback,
@@ -272,27 +243,20 @@ class Response
         string $type = self::TYPE_STREAM
     ): self {
 
-        $this->reset();
-
-        $this->type = $type;
-
-        $this->status = $status;
-
-        $this->stream = $callback;
-
-        $this->headers = array_merge(
-            [
-                'Content-Type'
-                    => 'application/octet-stream',
-            ],
-            $headers
+        return $this->make(
+            $type,
+            '',
+            $status,
+            array_merge(
+                ['Content-Type' => 'application/octet-stream'],
+                $headers
+            ),
+            $callback
         );
-
-        return $this;
     }
 
     /**
-     * Build stream downloads
+     * Stream a file download.
      */
     public function streamDownload(
         string $file,
@@ -300,7 +264,7 @@ class Response
     ): self {
 
         if (!is_file($file)) {
-            throw new \RuntimeException('File not found.');
+            throw new RuntimeException('File not found.');
         }
 
         $filename ??= basename($file);
@@ -310,6 +274,10 @@ class Response
 
                 $handle = fopen($file, 'rb');
 
+                if ($handle === false) {
+                    throw new RuntimeException('Unable to read file.');
+                }
+
                 while (!feof($handle)) {
 
                     echo fread($handle, 8192);
@@ -318,14 +286,13 @@ class Response
                 }
 
                 fclose($handle);
-
             },
             200,
             [
-                'Content-Type' => mime_content_type($file),
-                'Content-Length' => (string) filesize($file),
+                'Content-Type'        => mime_content_type($file) ?: 'application/octet-stream',
+                'Content-Length'      => (string) filesize($file),
                 'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-                'Cache-Control' => 'no-cache',
+                'Cache-Control'       => 'no-cache',
             ],
             self::TYPE_STREAM_DOWNLOAD
         );
@@ -383,14 +350,14 @@ class Response
     ): self {
 
         $this->cookies[] = [
-            'name'      => $name,
-            'value'     => $value,
-            'expires'   => $expires,
-            'path'      => $path,
-            'domain'    => $domain,
-            'secure'    => $secure,
-            'httponly'  => $httpOnly,
-            'samesite'  => $sameSite,
+            'name'     => $name,
+            'value'    => $value,
+            'expires'  => $expires,
+            'path'     => $path,
+            'domain'   => $domain,
+            'secure'   => $secure,
+            'httponly' => $httpOnly,
+            'samesite' => $sameSite,
         ];
 
         return $this;
@@ -513,7 +480,7 @@ class Response
             $this->type,
             [
                 self::TYPE_STREAM,
-                self::TYPE_STREAM_DOWNLOAD
+                self::TYPE_STREAM_DOWNLOAD,
             ],
             true
         );

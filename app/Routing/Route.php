@@ -7,6 +7,7 @@ namespace App\Routing;
 use App\Exceptions\InvalidRoutePatternException;
 use Closure;
 use InvalidArgumentException;
+use Throwable;
 
 class Route
 {
@@ -70,15 +71,15 @@ class Route
 
     public function parameters(): array
     {
-        preg_match_all('/\{([\w]+)\}/', $this->path, $matches);
+        preg_match_all('/\{(\w+)\}/', $this->path, $matches);
 
         return $matches[1] ?? [];
     }
 
     // =========================================
     // FLUENT: NAME
-    // $route->name()          -> getter, returns ?string
-    // $route->name('x.y')     -> setter, returns $this
+    // $route->name()       -> getter, returns ?string
+    // $route->name('x.y')  -> setter, returns $this
     // =========================================
 
     public function name(
@@ -89,12 +90,7 @@ class Route
             return $this->name;
         }
 
-        if ($this->namePrefix !== '' && !str_starts_with($name, $this->namePrefix)) {
-            $name = $this->namePrefix . $name;
-        }
-
-        $this->name = $name;
-        $this->notifyNameRegistrar();
+        $this->applyName($name);
 
         return $this;
     }
@@ -103,8 +99,37 @@ class Route
         string $name
     ): void {
 
+        $this->applyName($name);
+    }
+
+    private function applyName(
+        string $name
+    ): void {
+
+        if (trim($name) === '') {
+            throw new InvalidArgumentException(
+                "Route name cannot be empty for path [{$this->path}]."
+            );
+        }
+
+        if (
+            $this->namePrefix !== ''
+            && !str_starts_with($name, $this->namePrefix)
+        ) {
+            $name = $this->namePrefix . $name;
+        }
+
+        $previous = $this->name;
         $this->name = $name;
-        $this->notifyNameRegistrar();
+
+        try {
+            $this->notifyNameRegistrar();
+        } catch (Throwable $e) {
+            // If registrar rejects name, restore old name so
+            // object and registry sync.
+            $this->name = $previous;
+            throw $e;
+        }
     }
 
     public function setNameRegistrar(
@@ -146,7 +171,7 @@ class Route
      *
      * AuthMiddleware::class
      * [AuthMiddleware::class, ['role' => 'admin']]
-     * [AuthMiddleware::class, 'handle', ['role' => 'admin']]  (old format)
+     * [AuthMiddleware::class, 'handle', ['role' => 'admin']]
      */
     public static function normalizeMiddlewares(
         array $middlewares
@@ -160,20 +185,33 @@ class Route
                 continue;
             }
 
-            if (is_array($middleware) && isset($middleware[0]) && is_string($middleware[0])) {
+            if (
+                is_array($middleware)
+                && isset($middleware[0])
+                && is_string($middleware[0])
+            ) {
                 if (isset($middleware[1]) && is_array($middleware[1])) {
                     $normalized[] = [$middleware[0], 'handle', $middleware[1]];
-                } else {
-                    $normalized[] = [
-                        $middleware[0],
-                        $middleware[1] ?? 'handle',
-                        $middleware[2] ?? [],
-                    ];
+                    continue;
                 }
+
+                $method = $middleware[1] ?? 'handle';
+                $config = $middleware[2] ?? [];
+
+                if (!is_string($method) || !is_array($config)) {
+                    throw new InvalidArgumentException(
+                        'Invalid middleware definition for ['
+                        . $middleware[0] . '].'
+                    );
+                }
+
+                $normalized[] = [$middleware[0], $method, $config];
                 continue;
             }
 
-            throw new InvalidArgumentException('Invalid middleware definition.');
+            throw new InvalidArgumentException(
+                'Invalid middleware definition.'
+            );
         }
 
         return $normalized;
@@ -187,15 +225,13 @@ class Route
         array|string $parameter,
         ?string $pattern = null
     ): static {
-
+        
         if (is_array($parameter)) {
             if ($pattern !== null) {
-                // where(['id', 'page'], '[0-9]+')
                 foreach ($parameter as $name) {
                     $this->where($name, $pattern);
                 }
             } else {
-                // where(['id' => '[0-9]+', 'slug' => '[a-z-]+'])
                 foreach ($parameter as $name => $constraint) {
                     $this->where($name, $constraint);
                 }
@@ -204,21 +240,26 @@ class Route
             return $this;
         }
 
-        if ($pattern === null) {
+        if ($pattern === null || $pattern === '') {
             throw new InvalidArgumentException(
                 "Pattern required for route parameter [{$parameter}]."
             );
         }
 
+        if (str_contains($pattern, '#')) {
+            throw new InvalidArgumentException(
+                "Pattern for [{$parameter}] cannot contain '#': {$pattern}"
+            );
+        }
+
         if (!str_contains($this->path, '{' . $parameter . '}')) {
             throw new InvalidArgumentException(
-                "Route parameter [{$parameter}] does not exist in path [{$this->path}]."
+                "Route parameter [{$parameter}] does not exist "
+                . "in path [{$this->path}]."
             );
         }
 
         $this->constraints[$parameter] = $pattern;
-
-        $this->pattern = null;
         $this->compilePattern();
 
         return $this;
@@ -251,7 +292,8 @@ class Route
 
         return $this->where(
             $parameter,
-            '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
+            '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}'
+            . '-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
         );
     }
 
@@ -259,6 +301,12 @@ class Route
         string $parameter, 
         array $values
     ): static {
+
+        if ($values === []) {
+            throw new InvalidArgumentException(
+                "whereIn() for [{$parameter}] requires at least one value."
+            );
+        }
 
         $pattern = implode('|', array_map(
             fn ($value) => preg_quote((string) $value, '#'),
@@ -285,13 +333,33 @@ class Route
             return $this->pattern = null;
         }
 
-        $pattern = preg_replace_callback(
-            '/\{([\w]+)\}/',
-            fn ($match) => '(?P<' . $match[1] . '>'
-                . ($this->constraints[$match[1]] ?? '[^/]+')
-                . ')',
-            $this->path
+        $parameters = $this->parameters();
+
+        if (count($parameters) !== count(array_unique($parameters))) {
+            throw new InvalidRoutePatternException(
+                "Duplicate route parameter in path: {$this->path}"
+            );
+        }
+
+        $parts = preg_split(
+            '/(\{\w+\})/',
+            $this->path,
+            -1,
+            PREG_SPLIT_DELIM_CAPTURE
         );
+
+        $pattern = '';
+
+        foreach ($parts as $part) {
+            if (preg_match('/^\{(\w+)\}$/', $part, $matches)) {
+                $pattern .= '(?P<' . $matches[1] . '>'
+                    . ($this->constraints[$matches[1]] ?? '[^/]+')
+                    . ')';
+            } else {
+                // Static text is a literal, not a regex.
+                $pattern .= preg_quote($part, '#');
+            }
+        }
 
         $pattern = "#^{$pattern}$#";
 
@@ -319,6 +387,7 @@ class Route
             'name'        => $this->name,
             'pattern'     => $this->pattern,
             'constraints' => $this->constraints,
+            'namePrefix'  => $this->namePrefix,
         ];
     }
 
@@ -326,15 +395,21 @@ class Route
         array $data
     ): self {
 
-        return new self(
+        $route = new self(
             method: $data['method'],
             path: $data['path'],
             controller: $data['controller'],
             action: $data['action'],
             middlewares: $data['middlewares'] ?? [],
             name: $data['name'] ?? null,
-            pattern: $data['pattern'] ?? null,
+            pattern: null,
             constraints: $data['constraints'] ?? [],
+            namePrefix: $data['namePrefix'] ?? '',
         );
+
+        // Derive pattern afresh because cached data may be stale.
+        $route->compilePattern();
+
+        return $route;
     }
 }

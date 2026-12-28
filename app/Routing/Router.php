@@ -65,66 +65,64 @@ class Router
     ) {}
 
     // =========================================
-    // COLLECTION MANAGEMENT
+    // PATH NORMALIZATION
     // =========================================
 
-    /**
-     * Initialize a route collection if it doesn't exist.
-     */
+    private function normalizePath(
+        string $path
+    ): string {
+
+        $path = '/' . trim($path, '/');
+        $path = preg_replace('#/+#', '/', $path);
+
+        return $path === '' ? '/' : $path;
+    }
+
+    // =========================================
+    // COLLECTIONS
+    // =========================================
+
     private function initializeCollection(
         string $name
     ): void {
 
-        if (!isset($this->collections[$name])) {
-            $this->collections[$name] = [
-                'static' => [],
-                'dynamic' => [],
-            ];
-        }
+        $this->collections[$name] ??= ['static' => [], 'dynamic' => []];
     }
 
-    /**
-     * Determine which route collection should handle the request.
-     */
     private function resolveCollection(
         string $uri
     ): string {
 
         $firstSegment = explode('/', trim($uri, '/'))[0] ?? '';
 
-        if (isset($this->collections[$firstSegment])) {
-            return $firstSegment;
-        }
-
-        return 'web';
+        return isset($this->collections[$firstSegment])
+            ? $firstSegment
+            : 'web';
     }
 
-    /**
-     * Load routes based on appropriate collections
-     */
     public function loadCollection(
-        string $name,
+        string $name, 
         string $file
     ): void {
 
-        $this->initializeCollection($name);
+        if (!is_file($file)) {
+            throw new InvalidArgumentException(
+                "Route file not found: {$file}"
+            );
+        }
 
-        $previousCollection = $this->activeCollection;
+        $this->initializeCollection($name);
+        $previous = $this->activeCollection;
 
         try {
             $this->activeCollection = $name;
-
             $router = $this;
-
             require $file;
         } finally {
-            $this->activeCollection = $previousCollection;
+            $this->activeCollection = $previous;
         }
     }
 
-    // =========================================
-    // GET ALL REGISTERED ROUTES
-    // =========================================
     public function getRoutes(): array
     {
         return $this->collections;
@@ -133,6 +131,7 @@ class Router
     // =========================================
     // NAMED ROUTES
     // =========================================
+
     private function registerNamedRoute(
         Route $route
     ): void {
@@ -143,12 +142,8 @@ class Router
             return;
         }
 
-        foreach ($this->namedRoutes as $existingName => $existingRoute) {
-            if ($existingRoute === $route && $existingName !== $name) {
-                unset($this->namedRoutes[$existingName]);
-            }
-        }
-
+        // Check duplicate BEFORE touching existing names,
+        // so failed rename leave old name intact.
         if (
             isset($this->namedRoutes[$name])
             && $this->namedRoutes[$name] !== $route
@@ -158,6 +153,12 @@ class Router
             );
         }
 
+        foreach ($this->namedRoutes as $existingName => $existingRoute) {
+            if ($existingRoute === $route && $existingName !== $name) {
+                unset($this->namedRoutes[$existingName]);
+            }
+        }
+
         $this->namedRoutes[$name] = $route;
     }
 
@@ -165,17 +166,76 @@ class Router
         string $name
     ): Route {
 
-        if (isset($this->namedRoutes[$name])) {
-            return $this->namedRoutes[$name];
-        }
-
-        throw new RouteNameNotFoundException(
-            "Route [{$name}] not found."
-        );
+        return $this->namedRoutes[$name]
+            ?? throw new RouteNameNotFoundException(
+                "Route [{$name}] not found."
+            );
     }
 
     // =========================================
-    // ROUTE CACHE / HYDRATION
+    // GROUPING (BUCKETS)
+    // =========================================
+
+    /**
+     * Bucket = up to 3 leading static segments.
+     * Stops at first placeholder segment.
+     *
+     * /api/product/{id}        -> api/product
+     * /api/v1/product/{id}     -> api/v1/product
+     * /users/{id}              -> users
+     * /{locale}/dashboard      -> *
+     * /api/{version}/users     -> api
+     */
+    private function extractGroup(
+        string $path
+    ): string {
+
+        $segments = explode('/', trim($path, '/'));
+        $static = [];
+
+        foreach ($segments as $segment) {
+            if ($segment === '' || str_contains($segment, '{')) {
+                break;
+            }
+
+            $static[] = $segment;
+
+            if (count($static) === 3) {
+                break;
+            }
+        }
+
+        return $static === [] ? '*' : implode('/', $static);
+    }
+
+    /**
+     * Every bucket a matching route could live in,
+     * longest (most specific) first.
+     *
+     * /api/product/5 -> [api/product/5, api/product, api, *]
+     */
+    private function candidateGroups(
+        string $uri
+    ): array {
+
+        $segments = array_values(array_filter(
+            explode('/', trim($uri, '/')),
+            fn (string $segment) => $segment !== ''
+        ));
+
+        $groups = [];
+        $prefix = '';
+
+        foreach (array_slice($segments, 0, 3) as $segment) {
+            $prefix = $prefix === '' ? $segment : "{$prefix}/{$segment}";
+            $groups[] = $prefix;
+        }
+
+        return [...array_reverse($groups), '*'];
+    }
+
+    // =========================================
+    // CACHE / HYDRATION
     // =========================================
 
     public function hydrateRoutes(
@@ -186,24 +246,23 @@ class Router
         $this->namedRoutes = [];
 
         foreach ($routes as $collection => $routeSet) {
-
-            $this->collections[$collection] = [
-                'static' => [],
-                'dynamic' => [],
-            ];
+            $this->initializeCollection($collection);
 
             // -----------------------------------------
             // Static Routes
             // -----------------------------------------
 
-            foreach (
-                $routeSet['static'] ?? [] as $method => $paths
-            ) {
+            foreach ($routeSet['static'] ?? [] as $method => $paths) {
                 foreach ($paths as $path => $routeData) {
                     $route = Route::toObject($routeData);
 
+                    $route->setNameRegistrar(
+                        fn (Route $route) =>
+                            $this->registerNamedRoute($route)
+                    );
+
                     $this->collections[$collection]['static']
-                        [$method][$path] = $route;
+                        [$method][$this->normalizePath($path)] = $route;
 
                     $this->registerNamedRoute($route);
                 }
@@ -213,14 +272,19 @@ class Router
             // Dynamic Routes
             // -----------------------------------------
 
-            foreach (
-                $routeSet['dynamic'] ?? [] as $method => $groups
-            ) {
-                foreach ($groups as $group => $list) {
-
+            foreach ($routeSet['dynamic'] ?? [] as $method => $groups) {
+                foreach ($groups as $list) {
                     foreach ($list as $routeData) {
-
                         $route = Route::toObject($routeData);
+
+                        $route->setNameRegistrar(
+                            fn (Route $route) =>
+                                $this->registerNamedRoute($route)
+                        );
+
+                        // Recompute bucket from path.
+                        // Never trust cached group key.
+                        $group = $this->extractGroup($route->path());
 
                         $this->collections[$collection]['dynamic']
                             [$method][$group][] = $route;
@@ -236,34 +300,17 @@ class Router
     {
         $cached = [];
 
-        foreach (
-            $this->collections as $collection => $routeSet
-        ) {
-            $cached[$collection] = [
-                'static' => [],
-                'dynamic' => [],
-            ];
+        foreach ($this->collections as $collection => $routeSet) {
+            $cached[$collection] = ['static' => [], 'dynamic' => []];
 
-            // -----------------------------------------
-            // Static Routes
-            // -----------------------------------------
-
-            foreach (
-                $routeSet['static'] ?? [] as $method => $routes
-            ) {
+            foreach ($routeSet['static'] ?? [] as $method => $routes) {
                 foreach ($routes as $path => $route) {
                     $cached[$collection]['static']
                         [$method][$path] = $route->toArray();
                 }
             }
 
-            // -----------------------------------------
-            // Dynamic Routes
-            // -----------------------------------------
-
-            foreach (
-                $routeSet['dynamic'] ?? [] as $method => $groups
-            ) {
+            foreach ($routeSet['dynamic'] ?? [] as $method => $groups) {
                 foreach ($groups as $group => $routes) {
                     foreach ($routes as $route) {
                         $cached[$collection]['dynamic']
@@ -277,57 +324,35 @@ class Router
     }
 
     // =========================================
-    // ROUTE GROUPING
+    // GROUPING API
     // =========================================
-
-    private function extractGroup(
-        string $path
-    ): string {
-
-        $segments = explode(
-            '/',
-            trim($path, '/')
-        );
-
-        if (($segments[0] ?? '') === 'api') {
-            return isset($segments[1])
-                ? "api/{$segments[1]}"
-                : 'api/*';
-        }
-
-        return $segments[0] ?? '*';
-    }
 
     public function prefix(
         string $prefix
     ): RouteRegistrar {
 
-        return (new RouteRegistrar($this))
-            ->prefix($prefix);
+        return (new RouteRegistrar($this))->prefix($prefix);
     }
 
     public function middleware(
         string|array $middlewares
     ): RouteRegistrar {
 
-        return (new RouteRegistrar($this))
-            ->middleware($middlewares);
+        return (new RouteRegistrar($this))->middleware($middlewares);
     }
 
     public function name(
         string $namePrefix
     ): RouteRegistrar {
 
-        return (new RouteRegistrar($this))
-            ->name($namePrefix);
+        return (new RouteRegistrar($this))->name($namePrefix);
     }
 
     public function controller(
         string $controller
     ): RouteRegistrar {
 
-        return (new RouteRegistrar($this))
-            ->controller($controller);
+        return (new RouteRegistrar($this))->controller($controller);
     }
 
     public function group(
@@ -338,31 +363,27 @@ class Router
         ?string $controller = null
     ): void {
 
-        $previousPrefix = $this->groupPrefix;
+        $previous = [
+            $this->groupPrefix,
+            $this->groupMiddlewares,
+            $this->groupNamePrefix,
+            $this->groupController,
+        ];
 
-        $previousMiddlewares =
-            $this->groupMiddlewares;
-
-        $previousNamePrefix =
-            $this->groupNamePrefix;
-
-        $previousController =
-            $this->groupController;
-
-        $this->groupPrefix = rtrim(
-            $previousPrefix
-            . '/'
-            . trim($prefix, '/'),
-            '/'
+        $this->groupPrefix = $this->normalizePath(
+            $this->groupPrefix . '/' . trim($prefix, '/')
         );
 
+        if ($this->groupPrefix === '/') {
+            $this->groupPrefix = '';
+        }
+
         $this->groupMiddlewares = array_merge(
-            $previousMiddlewares,
+            $this->groupMiddlewares,
             Route::normalizeMiddlewares($middlewares)
         );
 
-        $this->groupNamePrefix =
-            $previousNamePrefix . $namePrefix;
+        $this->groupNamePrefix .= $namePrefix;
 
         if ($controller !== null) {
             $this->groupController = $controller;
@@ -371,21 +392,17 @@ class Router
         try {
             $callback($this);
         } finally {
-            $this->groupPrefix = $previousPrefix;
-
-            $this->groupMiddlewares =
-                $previousMiddlewares;
-
-            $this->groupNamePrefix =
-                $previousNamePrefix;
-
-            $this->groupController =
-                $previousController;
+            [
+                $this->groupPrefix,
+                $this->groupMiddlewares,
+                $this->groupNamePrefix,
+                $this->groupController,
+            ] = $previous;
         }
     }
 
     // =========================================
-    // ROUTE REGISTRATION
+    // REGISTRATION
     // =========================================
 
     public function add(
@@ -397,35 +414,32 @@ class Router
         ?string $name = null
     ): Route {
 
-        $fullPath = rtrim(
-            $this->groupPrefix
-            . '/'
-            . ltrim($path, '/'),
-            '/'
-        );
-
-        $fullPath = $fullPath ?: '/';
-
-        $middlewares = Route::normalizeMiddlewares(
-            array_merge(
-                $this->groupMiddlewares,
-                $middlewares
-            )
-        );
-
         $method = strtoupper($method);
 
-        $this->initializeCollection(
-            $this->activeCollection
+        $fullPath = $this->normalizePath(
+            $this->groupPrefix . '/' . ltrim($path, '/')
         );
+
+        if (preg_match_all('/\{(\w+)/', $fullPath, $matches)) {
+            foreach ($matches[1] as $param) {
+                if (in_array($param, ['request', 'next', 'config'], true)) {
+                    throw new InvalidArgumentException(
+                        "Route param [{{$param}}] is reserved: {$fullPath}"
+                    );
+                }
+            }
+        }
+
+        $middlewares = Route::normalizeMiddlewares(
+            array_merge($this->groupMiddlewares, $middlewares)
+        );
+
+        $this->initializeCollection($this->activeCollection);
 
         if (
             $name !== null
             && $this->groupNamePrefix !== ''
-            && !str_starts_with(
-                $name,
-                $this->groupNamePrefix
-            )
+            && !str_starts_with($name, $this->groupNamePrefix)
         ) {
             $name = $this->groupNamePrefix . $name;
         }
@@ -441,77 +455,46 @@ class Router
         );
 
         $route->setNameRegistrar(
-            fn (Route $route) =>
-                $this->registerNamedRoute($route)
+            fn (Route $route) => $this->registerNamedRoute($route)
         );
 
         $this->registerNamedRoute($route);
 
-        // -----------------------------------------
-        // Dynamic Route
-        // -----------------------------------------
-
         if (str_contains($fullPath, '{')) {
-
             $route->compilePattern();
+            $group = $this->extractGroup($fullPath);
 
-            $group = $this->extractGroup(
-                $fullPath
-            );
+            $bucket = &$this->collections[$this->activeCollection]
+                ['dynamic'][$method][$group];
 
-            $dynamicRoutes =
-                &$this->collections[
-                    $this->activeCollection
-                ]['dynamic'][$method][$group];
-
-            foreach ($dynamicRoutes ?? [] as $existingRoute) {
-                if ($existingRoute->path() === $fullPath) {
+            foreach ($bucket ?? [] as $existing) {
+                if ($existing->path() === $fullPath) {
                     throw new DuplicateRouteException(
-                        "Duplicate route: "
-                        . "{$method} {$fullPath}"
+                        "Duplicate route: {$method} {$fullPath}"
                     );
                 }
             }
 
-            $dynamicRoutes[] = $route;
+            $bucket[] = $route;
 
             return $route;
         }
 
-        // -----------------------------------------
-        // Static Route
-        // -----------------------------------------
-
-        if (
-            isset(
-                $this->collections[
-                    $this->activeCollection
-                ]['static'][$method][$fullPath]
-            )
-        ) {
+        if (isset(
+            $this->collections[$this->activeCollection]
+                ['static'][$method][$fullPath]
+        )) {
             throw new DuplicateRouteException(
-                "Duplicate route: "
-                . "{$method} {$fullPath}"
+                "Duplicate route: {$method} {$fullPath}"
             );
         }
 
-        $this->collections[
-            $this->activeCollection
-        ]['static'][$method][$fullPath] = $route;
+        $this->collections[$this->activeCollection]
+            ['static'][$method][$fullPath] = $route;
 
         return $route;
     }
 
-    // =========================================
-    // HTTP VERB HELPERS
-    // =========================================
-
-    /**
-     * Resolve handler to [controller, action].
-     *
-     * [AdminController::class, 'dashboard']  -> as-is
-     * 'dashboard'                            -> [groupController, 'dashboard']
-     */
     private function resolveHandler(
         array|string $handler
     ): array {
@@ -539,198 +522,118 @@ class Router
     }
 
     public function get(
-        string $path,
-        array|string $handler,
-        array $middlewares = [],
+        string $path, 
+        array|string $handler, 
+        array $middlewares = [], 
         ?string $name = null
     ): Route {
 
-        [$controller, $action] =
-            $this->resolveHandler($handler);
-
-        return $this->add(
-            'GET',
-            $path,
-            $controller,
-            $action,
-            $middlewares,
-            $name
-        );
+        [$c, $a] = $this->resolveHandler($handler);
+        return $this->add('GET', $path, $c, $a, $middlewares, $name);
     }
 
     public function post(
-        string $path,
-        array|string $handler,
-        array $middlewares = [],
+        string $path, 
+        array|string $handler, 
+        array $middlewares = [], 
         ?string $name = null
     ): Route {
 
-        [$controller, $action] =
-            $this->resolveHandler($handler);
-
-        return $this->add(
-            'POST',
-            $path,
-            $controller,
-            $action,
-            $middlewares,
-            $name
-        );
+        [$c, $a] = $this->resolveHandler($handler);
+        return $this->add('POST', $path, $c, $a, $middlewares, $name);
     }
 
     public function put(
-        string $path,
-        array|string $handler,
-        array $middlewares = [],
+        string $path, 
+        array|string $handler, 
+        array $middlewares = [], 
         ?string $name = null
     ): Route {
 
-        [$controller, $action] =
-            $this->resolveHandler($handler);
-
-        return $this->add(
-            'PUT',
-            $path,
-            $controller,
-            $action,
-            $middlewares,
-            $name
-        );
+        [$c, $a] = $this->resolveHandler($handler);
+        return $this->add('PUT', $path, $c, $a, $middlewares, $name);
     }
 
     public function patch(
-        string $path,
-        array|string $handler,
-        array $middlewares = [],
+        string $path, 
+        array|string $handler, 
+        array $middlewares = [], 
         ?string $name = null
     ): Route {
 
-        [$controller, $action] =
-            $this->resolveHandler($handler);
-
-        return $this->add(
-            'PATCH',
-            $path,
-            $controller,
-            $action,
-            $middlewares,
-            $name
-        );
+        [$c, $a] = $this->resolveHandler($handler);
+        return $this->add('PATCH', $path, $c, $a, $middlewares, $name);
     }
 
     public function delete(
-        string $path,
-        array|string $handler,
-        array $middlewares = [],
+        string $path, 
+        array|string $handler, 
+        array $middlewares = [], 
         ?string $name = null
     ): Route {
 
-        [$controller, $action] =
-            $this->resolveHandler($handler);
-
-        return $this->add(
-            'DELETE',
-            $path,
-            $controller,
-            $action,
-            $middlewares,
-            $name
-        );
+        [$c, $a] = $this->resolveHandler($handler);
+        return $this->add('DELETE', $path, $c, $a, $middlewares, $name);
     }
 
     // =========================================
-    // ROUTE EXECUTION
+    // EXECUTION
     // =========================================
 
     private function runRoute(
-        Route $route,
-        array $params,
+        Route $route, 
+        array $params, 
         Request $request
     ): Response {
 
-        $controller = $this->app
-            ->get( $route->controller() );
-
+        $controller = $this->app->get( $route->controller() );
         $action = $route->action();
 
         $request->setRouteParams($params);
 
-        // ------------ Controller Closure (Innermost) ------------ //
-        $next = function (
-            Request $request
-        ) use (
-            $controller, 
-            $action, 
-            $params
-        ): Response {
-
+        $next = function (Request $request) use ($controller, $action, $params): Response {
             $request = $this->resolveFormRequest($controller, $action, $request);
 
-            return $this->app
-                ->container()
-                ->call(
-                    [$controller, $action],
-                    ['request' => $request, ...$params]
-                );
+            return $this->app->container()->call(
+                [$controller, $action],
+                ['request' => $request, ...$params]
+            );
         };
 
-        // ------------ Middleware Closures (Outermost) ------------ //
-        foreach (
-            array_reverse($route->middlewares())
-            as $middlewareDef
-        ) {
-            $next = function (
-                Request $request
-            ) use (
-                $middlewareDef,
-                $next
-            ): Response {
-
+        foreach (array_reverse($route->middlewares()) as $middlewareDef) {
+            $next = function (Request $request) use ($middlewareDef, $next): Response {
                 [$class, $method, $config] = array_pad($middlewareDef, 3, []);
+                $middleware = $this->app->get($class);
 
-                $middleware = $this->app
-                    ->get($class);
-
-                return $this->app
-                    ->container()
-                    ->call(
-                        [$middleware, $method],
-                        [
-                            'request' => $request,
-                            'next' => $next,
-                            'config' => $config,
-                        ]
-                    );
+                return $this->app->container()->call(
+                    [$middleware, $method],
+                    ['request' => $request, 'next' => $next, 'config' => $config]
+                );
             };
         }
 
         return $next($request);
     }
 
-    // =========================================
-    // FORM REQUEST
-    // =========================================
-
     private function resolveFormRequest(
-        object $controller,
-        string $action,
+        object $controller, 
+        string $action, 
         Request $request
     ): Request {
+
         $reflection = new \ReflectionMethod($controller, $action);
 
         foreach ($reflection->getParameters() as $parameter) {
             $type = $parameter->getType();
 
-            if ($type instanceof \ReflectionNamedType
+            if (
+                $type instanceof \ReflectionNamedType
                 && !$type->isBuiltin()
-                && is_subclass_of($type->getName(), FormRequest::class)) {
-
+                && is_subclass_of($type->getName(), FormRequest::class)
+            ) {
                 $class = $type->getName();
                 $form = $class::createFrom($request);
-                $form->validateResolved(
-                    $this->app
-                        ->get(Validator::class)
-                );
+                $form->validateResolved( $this->app->get(Validator::class) );
 
                 return $form;
             }
@@ -740,7 +643,7 @@ class Router
     }
 
     // =========================================
-    // ROUTE DISPATCHING
+    // DISPATCH
     // =========================================
 
     public function dispatch(
@@ -749,210 +652,109 @@ class Router
 
         $uri = $request->uri();
 
-        $method = $request->method();
+        $method = strtoupper($request->method());
 
-        $this->logger
-            ->channel('router')
-            ->info('Dispatching request', [
-                'uri' => $uri,
-                'method' => $method,
-            ]);
+        $this->logger->channel('router')->info('Dispatching request', [
+            'uri' => $uri,
+            'method' => $method,
+        ]);
 
-        $collection = $this->resolveCollection(
-            $uri
-        );
+        $collection = $this->resolveCollection($uri);
+        $routes = $this->collections[$collection]
+            ?? ['static' => [], 'dynamic' => []];
 
-        $routes = $this->collections[
-            $collection
-        ];
+        // HEAD use GET routes if no explicit HEAD route.
+        $methodsToTry = $method === 'HEAD'
+            ? ['HEAD', 'GET']
+            : [$method];
 
-        // -----------------------------------------
-        // Static Route
-        // -----------------------------------------
-
-        if (
-            isset(
-                $routes['static'][$method][$uri]
-            )
-        ) {
-            return $this->runRoute(
-                $routes['static'][$method][$uri],
-                [],
-                $request
-            );
-        }
-
-        // -----------------------------------------
-        // Dynamic Routes
-        // -----------------------------------------
-
-        $group = $this->extractGroup($uri);
-
-        $candidates =
-            $routes['dynamic'][$method][$group]
-            ?? [];
-
-        // Leading dynamic route fallback
-        if ($group !== '*') {
-            $candidates = array_merge(
-                $candidates,
-                $routes['dynamic'][$method]['*']
-                ?? []
-            );
-        }
-
-        // API leading dynamic route fallback
-        if (
-            str_starts_with($group, 'api/')
-            && $group !== 'api/*'
-        ) {
-            $candidates = array_merge(
-                $candidates,
-                $routes['dynamic'][$method]['api/*']
-                ?? []
-            );
-        }
-
-        foreach ($candidates as $route) {
-            $pattern = $route->pattern();
-
-            if (
-                $pattern !== null
-                && preg_match(
-                    $pattern,
-                    $uri,
-                    $matches
-                ) === 1
-            ) {
-
-                $params = [];
-
-                foreach ($matches as $key => $value) {
-                    if (is_string($key)) {
-                        $params[$key] = urldecode($value);
-                    }
-                }
-
+        foreach ($methodsToTry as $tryMethod) {
+            if (isset($routes['static'][$tryMethod][$uri])) {
                 return $this->runRoute(
-                    $route,
-                    $params,
+                    $routes['static'][$tryMethod][$uri],
+                    [],
                     $request
                 );
             }
         }
 
-        // -----------------------------------------
-        // Method Not Allowed
-        // -----------------------------------------
-
-        $allowed = $this->findAllowedMethods(
-            $uri,
-            $routes
-        );
-
-        if (!empty($allowed)) {
-            throw new MethodNotAllowedException(
-                "Method {$method} not allowed "
-                . "for {$uri}. Allowed: "
-                . implode(', ', $allowed),
-                405
-            );
-        }
-
-        // -----------------------------------------
-        // Route Not Found
-        // -----------------------------------------
-
-        if (
-            (env('APP_DEBUG') ?? 'false')
-            === 'true'
-        ) {
-
-            $this->logger
-                ->channel('router')
-                ->error('Route not found', [
-                    'route' => $uri,
-                ]);
-        }
-
-        throw new RouteNotFoundException(
-            "Route not found: {$uri}",
-            404
-        );
-    }
-
-    // =========================================
-    // ALLOWED METHODS
-    // =========================================
-
-    private function findAllowedMethods(
-        string $uri,
-        array $routes
-    ): array {
-
-        $methods = [];
-
-        // -----------------------------------------
-        // Static Routes
-        // -----------------------------------------
-
-        foreach (
-            $routes['static'] ?? []
-            as $method => $map
-        ) {
-            if (isset($map[$uri])) {
-                $methods[] = $method;
-            }
-        }
-
-        // -----------------------------------------
-        // Dynamic Routes
-        // -----------------------------------------
-
-        $group = $this->extractGroup($uri);
-
-        foreach (
-            $routes['dynamic'] ?? []
-            as $method => $groups
-        ) {
-            $candidateGroups = [$group];
-
-            if ($group !== '*') {
-                $candidateGroups[] = '*';
-            }
-
-            if (
-                str_starts_with($group, 'api/')
-                && $group !== 'api/*'
-            ) {
-                $candidateGroups[] = 'api/*';
-            }
-
-            foreach (
-                array_unique($candidateGroups)
-                as $candidateGroup
-            ) {
-                foreach (
-                    $groups[$candidateGroup] ?? []
-                    as $route
-                ) {
+        foreach ($methodsToTry as $tryMethod) {
+            foreach ($this->candidateGroups($uri) as $group) {
+                foreach ($routes['dynamic'][$tryMethod][$group] ?? [] as $route) {
                     $pattern = $route->pattern();
 
                     if (
                         $pattern !== null
-                        && preg_match(
-                            $pattern,
-                            $uri
-                        ) === 1
+                        && preg_match($pattern, $uri, $matches) === 1
                     ) {
-                        $methods[] = $method;
+                        $params = [];
+
+                        foreach ($matches as $key => $value) {
+                            if (is_string($key)) {
+                                $params[$key] = urldecode($value);
+                            }
+                        }
+
+                        return $this->runRoute($route, $params, $request);
                     }
                 }
             }
         }
 
-        return array_values(
-            array_unique($methods)
-        );
+        $allowed = $this->findAllowedMethods($uri, $routes);
+
+        if ($allowed !== []) {
+            throw new MethodNotAllowedException(
+                "Method {$method} not allowed for {$uri}. Allowed: "
+                . implode(', ', $allowed),
+                405,
+                $allowed
+            );
+        }
+
+        if ((env('APP_DEBUG') ?? 'false') === 'true') {
+            $this->logger->channel('router')
+                ->error('Route not found', ['route' => $uri]);
+        }
+
+        throw new RouteNotFoundException("Route not found: {$uri}", 404);
+    }
+
+    private function findAllowedMethods(
+        string $uri, 
+        array $routes
+    ): array {
+        
+        $methods = [];
+
+        foreach ($routes['static'] ?? [] as $method => $map) {
+            if (isset($map[$uri])) {
+                $methods[] = $method;
+            }
+        }
+
+        $groups = $this->candidateGroups($uri);
+
+        foreach ($routes['dynamic'] ?? [] as $method => $buckets) {
+            foreach ($groups as $group) {
+                foreach ($buckets[$group] ?? [] as $route) {
+                    $pattern = $route->pattern();
+
+                    if (
+                        $pattern !== null
+                        && preg_match($pattern, $uri) === 1
+                    ) {
+                        $methods[] = $method;
+                        break 2;
+                    }
+                }
+            }
+        }
+
+        if (in_array('GET', $methods, true)) {
+            $methods[] = 'HEAD';
+        }
+
+        return array_values(array_unique($methods));
     }
 }

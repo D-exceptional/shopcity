@@ -4,22 +4,37 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-use App\Core\Application;
+use App\Core\Config;
 use App\Core\LogManager;
-use App\Http\Request;
-use App\Http\Response;
 use App\Http\ResponseEmitter;
+
+use ErrorException;
 use Throwable;
 
 class ExceptionHandler
 {
+    protected bool $debugEnabled;
+    protected string $logFile;
+
+    /**
+     * Exceptions that are part of normal flow,
+     * not application failures. No trace logging.
+     *
+     * @var array<int,class-string<Throwable>>
+     */
+    protected array $dontReport = [
+        RouteNotFoundException::class,
+        MiddlewareException::class,
+        ValidationException::class,
+        MethodNotAllowedException::class,
+    ];
+
     public function __construct(
-        protected Application $app,
+        protected Config $config,
         protected LogManager $logger,
-        protected Request $request,
-        protected Response $response,
+        protected ExceptionRenderer $renderer,
         protected ResponseEmitter $emitter,
-        protected string $logFile
+        protected string $basePath,
     ) {
         $this->initialize();
     }
@@ -29,36 +44,36 @@ class ExceptionHandler
      */
     protected function initialize(): void
     {
+        $this->debugEnabled = (bool) $this->config->get('app.debug');
+
+        $this->logFile = $this->buildPath('/storage/logs/application.log');
+
         $directory = dirname($this->logFile);
 
         if (!is_dir($directory)) {
-            mkdir($directory, 0777, true);
+            mkdir($directory, 0755, true);
         }
 
-        // Enable error reporting and logging based on the application configuration.
-        ini_set('display_errors', $this->app->config()->get('app.debug') ? '1' : '0');
-        ini_set('display_startup_errors', $this->app->config()->get('app.debug') ? '1' : '0');
-
-        error_reporting(E_ALL);
-
+        ini_set('display_errors', $this->debugEnabled ? '1' : '0');
+        ini_set('display_startup_errors', $this->debugEnabled ? '1' : '0');
         ini_set('log_errors', '1');
         ini_set('error_log', $this->logFile);
 
-        set_error_handler(
-            [$this, 'handleError']
-        );
+        error_reporting(E_ALL);
 
-        set_exception_handler(
-            [$this, 'handleException']
-        );
-
-        register_shutdown_function(
-            [$this, 'handleShutdown']
-        );
+        set_error_handler([$this, 'handleError']);
+        set_exception_handler([$this, 'handleException']);
+        register_shutdown_function([$this, 'handleShutdown']);
     }
 
     /**
      * Handle PHP errors.
+     *
+     * Deprecations and notices are logged and execution
+     * continues. Everything else becomes an exception
+     * so bugs fail loud instead of producing wrong output.
+     *
+     * @throws ErrorException
      */
     public function handleError(
         int $errno,
@@ -67,26 +82,30 @@ class ExceptionHandler
         int $errline
     ): bool {
 
-        /*
-         * Ignore errors that are not included in the
-         * current error_reporting configuration.
-         */
         if (!(error_reporting() & $errno)) {
             return false;
         }
 
-        $this->reportError(
-            $errno,
+        $nonFatal = [
+            E_DEPRECATED,
+            E_USER_DEPRECATED,
+            E_NOTICE,
+            E_USER_NOTICE,
+            E_STRICT,
+        ];
+
+        if (in_array($errno, $nonFatal, true)) {
+            $this->reportError($errno, $errstr, $errfile, $errline);
+            return true;
+        }
+
+        throw new ErrorException(
             $errstr,
+            0,
+            $errno,
             $errfile,
             $errline
         );
-
-        /*
-         * Returning false allows PHP's normal error
-         * handling to continue.
-         */
-        return false;
     }
 
     /**
@@ -95,16 +114,20 @@ class ExceptionHandler
     public function handleException(
         Throwable $exception
     ): void {
+        
+        try {
+            $this->report($exception);
+            $this->emitter->emit($this->renderer->render($exception));
+        } catch (Throwable $fallback) {
+            error_log('ExceptionHandler render failed: ' . $fallback->getMessage());
 
-        $this->report($exception);
-
-        $response = $this->render(
-            $exception
-        );
-
-        $this->emitter->emit(
-            $response
-        );
+            try {
+                $this->emitter->emit($this->renderer->renderFallback($exception));
+            } catch (Throwable $lastResort) {
+                error_log('ExceptionHandler fallback failed: ' . $lastResort->getMessage());
+                $this->renderer->emitRaw500();
+            }
+        }
     }
 
     /**
@@ -137,6 +160,8 @@ class ExceptionHandler
             $error['file'],
             $error['line']
         );
+
+        $this->renderer->emitRaw500();
     }
 
     /**
@@ -146,13 +171,15 @@ class ExceptionHandler
         Throwable $exception
     ): void {
 
-        if ($exception instanceof RouteNotFoundException) {
-            return;
+        foreach ($this->dontReport as $type) {
+            if ($exception instanceof $type) {
+                return;
+            }
         }
 
         $this->logger
             ->channel('application')
-            ->debug(
+            ->error(
                 sprintf(
                     "UNCAUGHT EXCEPTION: %s in %s on line %d\n%s",
                     $exception->getMessage(),
@@ -164,300 +191,7 @@ class ExceptionHandler
     }
 
     /**
-     * Render an exception into an HTTP response.
-     */
-    public function render(
-        Throwable $exception
-    ): Response {
-
-        /*
-         * Middleware may explicitly request
-         * a redirect response.
-         */
-        if (
-            $exception instanceof MiddlewareException
-            && $exception->action === 'redirect'
-            && $exception->redirect
-        ) {
-            return $this->response->redirect(
-                $exception->redirect,
-                $exception->status
-            );
-        }
-        
-
-        /*
-         * JSON / API response.
-         */
-        if ($this->request->expectsJson()) {
-            return $this->renderJson(
-                $exception
-            );
-        }
-
-        /*
-         * Web / HTML response. 
-         * Change to renderView() if you want to use the error view templates instead of the custom error page.
-         */
-        return $this->renderView(
-            $exception
-        );
-    }
-
-    /**
-     * Render JSON exception response.
-     */
-    protected function renderJson(
-        Throwable $exception
-    ): Response {
-
-        $status = $this->getStatusCode(
-            $exception
-        );
-
-        $data = [
-            'ok' => false,
-            'message' => $this->getMessage(
-                $exception
-            ),
-        ];
-
-        /*
-         * Validation errors need to be returned
-         * to the client.
-         */
-        if ($exception instanceof ValidationException) {
-            $data['errors'] = $exception->errors;
-        }
-
-        /*
-         * Include debugging information only
-         * when application debugging is enabled.
-         */
-        if ($this->app->config()->get('app.debug')) {
-            $data['exception'] = [
-                'class' => $exception::class,
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
-                'trace' => $exception->getTraceAsString(),
-            ];
-        }
-
-        return $this->response->json(
-            $data,
-            $status
-        );
-    }
-
-    /**
-     * Render error view response.
-     */
-    protected function renderView(
-        Throwable $exception
-    ): Response {
-
-        $status = $this->getStatusCode(
-            $exception
-        );
-
-        $message = $this->getMessage(
-            $exception
-        );
-
-        $view = $this->getErrorView(
-            $status
-        );
-
-        return $this->response->view(
-            $view,
-            [
-                'message' => $message,
-                'exception' => $exception,
-                'status' => $status,
-            ],
-            $status
-        );
-    }
-
-    /**
-     * Render a custom error page.
-     */
-    protected function renderHtml(
-        Throwable $exception
-    ): Response {
-
-        $status = $this->getStatusCode(
-            $exception
-        );
-
-        $message = $this->getMessage(
-            $exception
-        );
-
-        /*
-         * Default error page. 
-         * Could be changed to 500.php or any other error page as needed.
-         */
-        $errorFile = ROOT_PATH . '/resources/views/errors/template.php'; 
-
-        if (!is_file($errorFile)) {
-
-            return $this->response->html(
-                '<h1>' . $status . '</h1><p>' .
-                htmlspecialchars(
-                    $message,
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) .
-                '</p>',
-                $status
-            );
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Error Page Data
-        |--------------------------------------------------------------------------
-        */
-
-        $data = [
-            'message' => $message,
-            'exception' => $exception,
-            'status' => $status,
-        ];
-
-        /*
-        |--------------------------------------------------------------------------
-        | Render Error Template
-        |--------------------------------------------------------------------------
-        */
-
-        ob_start();
-
-        extract(
-            $data,
-            EXTR_SKIP
-        );
-
-        require $errorFile;
-
-        $html = ob_get_clean();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Return HTML Response
-        |--------------------------------------------------------------------------
-        */
-
-        return $this->response->html(
-            $html,
-            $status
-        );
-    }
-
-    /**
-     * Determine the HTTP status code.
-     */
-    protected function getStatusCode(
-        Throwable $exception
-    ): int {
-
-        if ($exception instanceof ValidationException) {
-            return $exception->status ?? 422;
-        }
-
-        if ($exception instanceof MiddlewareException) {
-            return $exception->status ?? 500;
-        }
-
-        if ($exception instanceof RouteNotFoundException) {
-            return 404;
-        }
-
-        if ($exception instanceof RouteNameNotFoundException) {
-            return 404;
-        }
-
-        if ($exception instanceof DuplicateRouteException) {
-            return $exception->status ?? 500;
-        }
-
-        if ($exception instanceof DuplicateRouteNameException) {
-            return $exception->status ?? 500;
-        }
-
-        if ($exception instanceof InvalidRoutePatternException) {
-            return $exception->status ?? 500;
-        }
-
-        if ($exception instanceof MethodNotAllowedException) {
-            return $exception->status ?? 405;
-        }
-
-        return 500;
-    }
-
-    /**
-     * Determine the client-facing exception message.
-     */
-    protected function getMessage(
-        Throwable $exception
-    ): string {
-
-        /*
-         * Development environment:
-         * expose the actual exception message.
-         */
-        if ($this->app->config()->get('app.debug')) {
-            return $exception->getMessage();
-        }
-
-        /*
-         * Known application exceptions are safe
-         * to expose to the client.
-         */
-        if (
-            $exception instanceof ValidationException
-            || $exception instanceof MiddlewareException
-            || $exception instanceof RouteNotFoundException
-        ) {
-            return $exception->getMessage();
-        }
-
-        /*
-         * Hide unexpected exception details
-         * in production.
-         */
-        return 'Internal Server Error';
-    }
-
-    /**
-     * Determine the HTML error view.
-     */
-    protected function getErrorView(
-        int $status
-    ): string {
-
-        /*
-         * Error views are located in the /resources/views/errors or /errors directory.
-         * Create the /errors directory and add each of the following files:
-         * 401.php, 403.php, 404.php, 422.php, 500.php
-         * Style the error pages as desired. If a view file is not found, a default
-         * error page will be rendered instead.
-         */
-
-        return match ($status) {
-            401 => 'errors.401',
-            403 => 'errors.403',
-            404 => 'errors.404',
-            422 => 'errors.422',
-            default => 'errors.500',
-        };
-    }
-
-    /**
-     * Report a PHP error.
+     * Report a PHP error at a level matching its severity.
      */
     protected function reportError(
         int $errno,
@@ -466,9 +200,19 @@ class ExceptionHandler
         int $line
     ): void {
 
+        $level = match ($errno) {
+            E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR,
+            E_USER_ERROR, E_RECOVERABLE_ERROR => 'error',
+
+            E_WARNING, E_CORE_WARNING, E_COMPILE_WARNING,
+            E_USER_WARNING => 'warning',
+
+            default => 'notice',
+        };
+
         $this->logger
             ->channel('application')
-            ->debug(
+            ->{$level}(
                 sprintf(
                     "PHP ERROR [%d]: %s in %s on line %d",
                     $errno,
@@ -478,4 +222,19 @@ class ExceptionHandler
                 )
             );
     }
+
+    /**
+     * Build paths from the application base path.
+     */
+    private function buildPath(
+        string $path = ''
+    ): string {
+
+        $base = rtrim($this->basePath, '/\\');
+
+        return $path
+            ? $base . '/' . ltrim($path, '/\\')
+            : $base;
+    }
+
 }

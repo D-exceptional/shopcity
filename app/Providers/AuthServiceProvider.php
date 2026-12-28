@@ -13,14 +13,17 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->container()
-            ->singleton(
-                Jwt::class, 
-                fn () => new Jwt(
-                    secret: $this->config()->get('jwt.secret'),
-                    defaultTtl: (int) ($this->config()->get('jwt.ttl'))
-                )
-            );
+        $app = $this->app;
+
+        $jwtConfig = $app->config()->get('jwt');
+
+        $app->singleton(
+            Jwt::class, 
+            fn () => new Jwt(
+                secret: $jwtConfig['secret'],
+                defaultTtl: (int) $jwtConfig['ttl']
+            )
+        );
     }
 
     /**

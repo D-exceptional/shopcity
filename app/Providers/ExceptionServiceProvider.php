@@ -4,44 +4,55 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Core\Config;
 use App\Core\LogManager;
 use App\Exceptions\ExceptionHandler;
+use App\Exceptions\ExceptionRenderer;
 use App\Http\Request;
 use App\Http\Response;
 use App\Http\ResponseEmitter;
 
 class ExceptionServiceProvider extends ServiceProvider
 {
-    /**
-     * Register the exception handler.
-     */
     public function register(): void
     {
-        $this->container()
-            ->singleton(
-                ExceptionHandler::class,
-                function () {
+        $app = $this->app;
+        
+        /*
+         * Renderer first, handler depend on it.
+         */
+        $app->singleton(
+            ExceptionRenderer::class,
+            fn () => new ExceptionRenderer(
+                $app->get(Config::class),
+                $app->get(Request::class),
+                $app->get(Response::class),
+                base_path()
+            )
+        );
 
-                    return new ExceptionHandler(
-                        $this->app,
-                        $this->container()->get(LogManager::class),
-                        $this->container()->get(Request::class),
-                        $this->container()->get(Response::class),
-                        $this->container()->get(ResponseEmitter::class),
-                        BASE_PATH . '/storage/logs/application.log'
-                    );
-                }
-            );
+        $app->singleton(
+            ExceptionHandler::class,
+            fn () => new ExceptionHandler(
+                $app->get(Config::class),
+                $app->get(LogManager::class),
+                $app->get(ExceptionRenderer::class),
+                $app->get(ResponseEmitter::class),
+                base_path()
+            )
+        );
     }
 
-    /**
-     * Boot the exception handler.
-     */
     public function boot(): void
     {
-        $this->container()
-            ->get(
-                ExceptionHandler::class
-            );
+        $app = $this->app;
+        
+        /*
+         * Force creation now, so PHP error, exception
+         * and shutdown handlers register early.
+         * Without this, handler won't go exist until
+         * something requests it from container.
+         */
+        $app->get(ExceptionHandler::class);
     }
 }
