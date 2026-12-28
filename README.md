@@ -1,6 +1,6 @@
 # Shopcity
 
-A full-stack multivendor e-commerce platform built with PHP, MySQL, JavaScript, and a custom PHP framework.
+A full-stack multivendor e-commerce platform built with JavaScript, Charis Framework and MySQL.
 
 Shopcity was built to explore the architecture and engineering challenges involved in running a real-world marketplace where administrators, vendors, and customers interact through a single platform.
 
@@ -56,12 +56,11 @@ https://builds.iceiy.com/shopcity
 * Order management
 * Vendor payout management
 * Wallet management
-* Content management
 * System notifications
 
 ## Architecture
 
-Shopcity is built on top of a custom PHP framework developed separately as an exploration of modern web application architecture.
+Shopcity is built on top of Charis, a custom PHP framework developed separately as an exploration of modern web application architecture.
 
 The application follows a layered structure that separates responsibilities across:
 
@@ -111,8 +110,7 @@ This allows the application environment to remain consistent across development 
 
 ### Backend
 
-* PHP
-* Custom PHP framework
+* Charis (Custom PHP framework)
 * MySQL / SQL
 * Composer
 
@@ -130,7 +128,6 @@ This allows the application environment to remain consistent across development 
 * Docker
 * Nginx
 * Redis
-* MySQL
 
 ### Integrations
 
@@ -209,4 +206,4 @@ I built Shopcity to go beyond simple CRUD-based e-commerce development and explo
 
 The project provided a practical environment for applying backend architecture, database design, authentication, caching, queues, third-party integrations, and containerization to a single real-world application.
 
-It also serves as a practical demonstration of how the custom PHP framework can be used to build a substantial application.
+It also serves as a practical demonstration of how Charis framework can be used to build a substantial web application.
