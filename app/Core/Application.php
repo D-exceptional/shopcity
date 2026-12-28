@@ -50,41 +50,41 @@ class Application
      * Create the application.
      */
     public function __construct(
-        protected string $path, 
+        protected string $appRoot, 
         protected Container $container,
         protected LogManager $logger,
         protected bool $bootStatus = true
     ) {
-        $this->basePath = rtrim($path, '/');
+        $this->basePath = rtrim($appRoot, '/');
         $this->bootProviders = $bootStatus;
 
         /*
-        |--------------------------------------------------------------------------
-        | Register the application itself
-        |--------------------------------------------------------------------------
+        |-----------------------------------------------
+        | Application registration
+        |-----------------------------------------------
         */
         $this->container->instance(self::class, $this);
         $this->container->instance('app', $this);
         self::$instance = $this;
 
         /*
-        |--------------------------------------------------------------------------
-        | Register the container itself
-        |--------------------------------------------------------------------------
+        |---------------------------------------------------------------
+        | Container Registration
+        |--------------------------------------------------------------
         */
         $this->container->instance(Container::class, $this->container);
 
         /*
-        |--------------------------------------------------------------------------
-        | Register the log manager
-        |--------------------------------------------------------------------------
+        |-------------------------------------------------------------
+        | Logger registration
+        |-------------------------------------------------------------
         */
         $this->container->instance(LogManager::class, $this->logger);
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Aliases
+    | Aliases & Getters
     |--------------------------------------------------------------------------
     */
 
@@ -177,6 +177,12 @@ class Application
             ->call($callback, $parameters);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Request Management
+    |--------------------------------------------------------------------------
+    */
+
     /**
      * Get the captured instance of the request.
      * This method is the default way to get the request instance in the application. 
@@ -210,20 +216,6 @@ class Application
         }
 
         return $this->request;
-    }
-
-    /**
-     * Build base paths for the application resources.
-     */
-    private function buildPath(
-        string $path = ''
-    ): string {
-
-        $base = rtrim($this->basePath, '/\\');
-
-        return $path
-            ? $base . '/' . ltrim($path, '/\\')
-            : $base;
     }
 
     /*
@@ -309,6 +301,12 @@ class Application
         }
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Boot & Startup
+    |--------------------------------------------------------------------------
+    */
+
     /**
      * Boot all registered service providers.
      */
@@ -352,6 +350,12 @@ class Application
             ->info('Application booting completed.');
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Request Handling
+    |--------------------------------------------------------------------------
+    */
+
     /**
      * Run the application (with response processing).
      * 
@@ -387,6 +391,26 @@ class Application
         $response = $router->dispatch($request);
 
         return $response;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Helpers
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Helper method:- Build base paths for the application resources.
+     */
+    private function buildPath(
+        string $path = ''
+    ): string {
+
+        $base = rtrim($this->basePath, '/\\');
+
+        return $path
+            ? $base . '/' . ltrim($path, '/\\')
+            : $base;
     }
 
     /**
