@@ -31,35 +31,40 @@ class FileDriver implements CacheInterface
 
         $data = unserialize(file_get_contents($file));
 
-        if (time() > $data['expires']) {
+        if (!is_array($data) || !isset($data['expires'])) {
             unlink($file);
-
             return $default;
         }
 
-        return $data['value'];
+        if (time() > $data['expires']) {
+            unlink($file);
+            return $default;
+        }
+
+        return $data['value'] ?? $default;
     }
 
     // =========================================
     // SET FILE CACHE DATA
     // =========================================
     public function set(
-        string $key,
-        mixed $value,
+        string $key, 
+        mixed $value, 
         int $ttl = 60
     ): bool {
+        
+        if (!is_dir($this->path)) {
+            mkdir($this->path, 0775, true);
+        }
 
         $file = $this->path . md5($key);
 
         $data = [
             'expires' => time() + $ttl,
-            'value'   => $value
+            'value'   => $value,
         ];
 
-        return file_put_contents(
-            $file,
-            serialize($data)
-        ) !== false;
+        return file_put_contents($file, serialize($data), LOCK_EX) !== false;
     }
 
     // =========================================

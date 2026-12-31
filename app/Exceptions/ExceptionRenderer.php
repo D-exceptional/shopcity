@@ -171,7 +171,7 @@ class ExceptionRenderer
         $status = $this->getStatusCode($exception);
         $message = $this->getMessage($exception);
 
-        $errorFile = $this->buildPath('/resources/views/errors/template.php');
+        $errorFile = $this->config->get('errors.template');
 
         if (!is_file($errorFile)) {
             return $this->response->html(

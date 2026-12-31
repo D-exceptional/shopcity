@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * -----------------------------------------
- * Environment variable helper
+ * ENV helper
  * -----------------------------------------
  */
 if (!function_exists('env')) {
@@ -71,4 +71,3 @@ if (!function_exists('log_path')) {
             ($path ? DIRECTORY_SEPARATOR . $path : '');
     }
 }
-

@@ -17,7 +17,7 @@ if (!function_exists('app')) {
 
     function app(): Application
     {
-        return Application::getInstance();
+       return Application::getInstance();
     }
 }
 
@@ -95,23 +95,6 @@ if (!function_exists('logger')) {
 }
 
 /**
- * -----------------------------------------
- * Generate page counter url
- * -----------------------------------------
- */
-if (!function_exists('page_url')) {
-
-    function page_url(
-        int $page, 
-        string $baseUrl
-    ): string {
-
-        // return $baseUrl . '&page=' . $page; Query  String Format
-        return $baseUrl . '/page/' . $page; // Pretty Url Format
-    }
-}
-
-/**
  * -----------------------------------------------
  * Generate asset url with optional versioning
  * -----------------------------------------------
@@ -140,7 +123,7 @@ if (!function_exists('asset_versioned')) {
     function asset_versioned(
         string $path
     ): string {
-
+        
         $publicUrl = asset($path);
         
         $absolutePath = $_SERVER['DOCUMENT_ROOT'] . $publicUrl;
