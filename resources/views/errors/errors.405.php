@@ -6,13 +6,15 @@
         'BASE_DIR', 
         dirname(__DIR__, 2)
     );
+
+    include_once BASE_DIR. '/includes/errors/data.php'; 
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <title><?= $appName ?> | <?= $status ?></title>
+    <title><?= $appName ?> | <?= $status ?> — Method Not Allowed</title>
     <!-- Include Head Section -->
     <?php include_once BASE_DIR . '/includes/public/head.php'; ?>
 </head>
@@ -24,11 +26,11 @@
 
     <!-- Single Page Header start -->
     <div class="container-fluid page-header py-5">
-        <h1 class="text-center text-white display-6 wow fadeInUp" data-wow-delay="0.1s"><?= $status ?> Page</h1>
+        <h1 class="text-center text-white display-6 wow fadeInUp" data-wow-delay="0.1s">Error <?= $status ?> Page</h1>
         <ol class="breadcrumb justify-content-center mb-0 wow fadeInUp" data-wow-delay="0.3s">
             <li class="breadcrumb-item"><a href="/">Home</a></li>
             <li class="breadcrumb-item"><a href="#">Pages</a></li>
-            <li class="breadcrumb-item active text-white"><?= $status ?></li>
+            <li class="breadcrumb-item active text-white">Error <?= $status ?></li>
         </ol>
     </div>
     <!-- Single Page Header End -->
@@ -39,11 +41,17 @@
             <div class="row justify-content-center">
                 <div class="col-lg-6">
                     <i class="bi bi-exclamation-triangle display-1 text-secondary"></i>
-                    <h1 class="display-1"><?= $status ?></h1>
-                    <h1 class="mb-4"><?= $message ?></h1>
-                    <p class="mb-4">
-                        <?= $exception ?>
-                    </p>
+                    <h1 class="display-1">Error <?= $status ?></h1>
+                    <h1 class="mb-4">Wrong method <b><?= $method ?></b> for this route.</h1>
+                    
+                    <?php if ($debug && !empty($exception)): ?>
+                        <p class="mb-4"><?= htmlspecialchars(is_string($exception) ? $exception : $exception->getMessage()) ?></p>
+                        <?php else: ?>
+                        <p class="mb-4">The URL exists, but it doesn't accept the HTTP method you used to reach it.</p>
+                    <?php endif; ?>
+
+                    <p class="mb-4 hint">Developer? Check the verb in <code>routes/web.php</code> — GET, POST, PUT, PATCH or DELETE?</p>
+
                     <a class="btn btn-primary rounded-pill py-3 px-5" href="/">Go Back To Home</a>
                 </div>
             </div>

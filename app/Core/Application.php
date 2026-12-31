@@ -112,6 +112,14 @@ class Application
         return $this->config;
     }
 
+    /**
+     * Get the logger.
+     */
+    public function logger(): LogManager
+    {
+        return $this->logger;
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Container Aliases
@@ -312,9 +320,21 @@ class Application
      */
     public function bootProviders(): void
     {
+        $start = microtime(true);
+
+        $this->logger
+            ->channel('provider')
+            ->info('Booting providers...');
+
         foreach ($this->providers as $provider) {
             $provider->boot();
         }
+
+        $this->logger
+            ->channel('provider')
+            ->info('Providers booted', [
+                'elapsed_ms' => round((microtime(true) - $start) * 1000, 2),
+            ]);
     }
 
     /**
@@ -326,18 +346,18 @@ class Application
             return;
         }
 
+        $start = microtime(true);
+
         $this->logger
             ->channel('application')
             ->info('Application booting...');
-
-        $this->booted = true;
 
         $this->loadEnvironment();
 
         $this->loadConfiguration();
 
         $providers = $this->config
-            ->get('providers.providers', []);
+            ->get('providers.providers');
 
         $this->registerProviders($providers);
 
@@ -347,7 +367,11 @@ class Application
 
         $this->logger
             ->channel('application')
-            ->info('Application booting completed.');
+            ->info('Application booted', [
+                'elapsed_ms' => round((microtime(true) - $start) * 1000, 2),
+            ]);
+
+        $this->booted = true;
     }
 
     /*

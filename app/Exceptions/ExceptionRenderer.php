@@ -152,7 +152,10 @@ class ExceptionRenderer
                 'message' => $this->getMessage($exception),
                 'exception' => $exception,
                 'status' => $status,
-                'appName'   => $this->config->get('app.name', 'Application'),
+                'method' => $this->request->method(),
+                'path' => $this->request->uri(),
+                'debug' => $this->config->get('app.debug', false),
+                'appName' => $this->config->get('app.name', 'Application'),
             ],
             $status
         );
@@ -183,7 +186,10 @@ class ExceptionRenderer
             'message' => $message,
             'exception' => $exception,
             'status' => $status,
-            'appName'   => $this->config->get('app.name', 'Application'),
+            'method' => $this->request->method(),
+            'path' => $this->request->uri(),
+            'debug' =>  $this->config->get('app.debug', false),
+            'appName' => $this->config->get('app.name', 'Application'),
         ];
 
         ob_start();

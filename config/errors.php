@@ -20,7 +20,6 @@ return [
 
     ],
 
-    'default' => 'errors.500',
-
-    'template' => 'template',
+    'default' => 'errors.template',
+    
 ];

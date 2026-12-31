@@ -24,9 +24,23 @@ ini_set('display_startup_errors', $isLocal ? '1' : '0');
 error_reporting(E_ALL);
 
 // ------------------------------------
+// TRACK BOOT TIME
+// ------------------------------------
+$appStart = microtime(true);
+
+// ------------------------------------
 // BOOT APPLICATION 
 // ------------------------------------
 $app = require ROOT_PATH . '/bootstrap/app.php';
+
+// ------------------------------------
+// LOG FULL BOOT TIME (IN ms)
+// ------------------------------------
+$app->logger()
+    ->channel('application')
+    ->info('Application ready', [
+        'total_boot_ms' => round((microtime(true) - $appStart) * 1000, 2),
+    ]);
 
 // ---------------------------------------------
 // HANDLE INCOMING REQUEST VIA THE APPLICATION

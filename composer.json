@@ -1,6 +1,6 @@
 {
-    "name": "mrsamase/multivendor-ecommerce",
-    "description": "Multi-vendor ecommerce for mrsamase platform",
+    "name": "shopcity/multivendor-ecommerce",
+    "description": "Multi-vendor ecommerce for shopcity platform",
     "type": "project",
     "license": "MIT",
     "autoload": {
