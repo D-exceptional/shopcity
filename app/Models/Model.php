@@ -38,7 +38,7 @@ abstract class Model extends Database
         ?string $table = null
     ): QueryBuilder {
 
-        return (new QueryBuilder($this->db))
+        return (new QueryBuilder($this->pdo()))
             ->table($table ?? $this->table);
     }
 
@@ -65,6 +65,6 @@ abstract class Model extends Database
      */
     public function newQuery(): QueryBuilder
     {
-        return new QueryBuilder($this->db);
+        return new QueryBuilder($this->pdo());
     }
 }

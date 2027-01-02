@@ -32,5 +32,5 @@ $queue = $argv[1] ?? 'default';
 // =========================================
 // RUN QUEUE WORKER
 // =========================================
-$worker->run($queue);
+$worker->work($queue);
 

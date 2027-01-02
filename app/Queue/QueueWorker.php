@@ -5,308 +5,194 @@ declare(strict_types=1);
 namespace App\Queue;
 
 use App\Core\Application;
-use App\Redis\Redis;
-use App\Redis\RedisQueue;
+use App\Core\LogManager;
+use App\Contracts\JobInterface;
+use App\Contracts\QueueInterface;
+use App\Exceptions\InvalidJobException;
 use App\Models\Jobs;
 
-class QueueWorker extends RedisQueue
+class QueueWorker
 {
-    public function __construct(
-        protected Application $app,
-        Redis $redis,
-        protected Jobs $jobModel
-    ) {
-        parent::__construct(
-            $redis->queue()
-        );
-    }
+    private bool $shouldStop = false;
 
-    // =========================================
-    // RUN JOBS IN QUEUE
-    // =========================================
-    public function run(
+    private int $jobsProcessed = 0;
+
+    public function __construct(
+        private Application $app,
+        private QueueInterface $driver,
+        private Jobs $jobModel,
+        private int $maxJobs = 1000,
+        private int $memoryLimitMb = 128,
+    ) {}
+
+    public function work(
         string $queue = 'default'
     ): void {
+        $this->registerSignalHandlers();
 
-        echo "Worker running on: {$queue}\n";
+        $this->output("Worker started on queue [{$queue}]");
 
-        while (true) {
-
-            $jobData = $this->pop($queue);
-
-            // -----------------------------------------
-            // NO JOB AVAILABLE
-            // -----------------------------------------
-            if (!$jobData) {
-
-                // Prevent the worker from continuously
-                // hammering Redis when the queue is empty.
-                sleep(1);
-
-                continue;
-            }
-
-            // Always initialize this before the try block.
-            // This prevents the catch block from referencing
-            // an undefined variable if payload decoding fails.
-            $payload = [];
-
+        while (!$this->shouldStop) {
             try {
+                $this->driver->promoteDelayed($queue);
 
-                // -----------------------------------------
-                // DECODE JOB PAYLOAD
-                // -----------------------------------------
-                $payload = json_decode(
-                    $jobData[1],
-                    true,
-                    512,
-                    JSON_THROW_ON_ERROR
-                );
+                $rawPayload = $this->driver->pop($queue, 2);
 
-                if (!is_array($payload)) {
-                    throw new \RuntimeException(
-                        'Invalid job payload'
-                    );
-                }
-
-                // -----------------------------------------
-                // DELAY HANDLING
-                // -----------------------------------------
-                if (
-                    isset($payload['available_at'])
-                    && $payload['available_at'] > time()
-                ) {
-
-                    $this->push(
-                        $queue,
-                        json_encode($payload, JSON_THROW_ON_ERROR)
-                    );
-
-                    sleep(1);
-
+                if ($rawPayload === null) {
                     continue;
                 }
 
-                // -----------------------------------------
-                // VALIDATE REQUIRED PAYLOAD DATA
-                // -----------------------------------------
-                $required = [
-                    'job_id',
-                    'class',
-                    'data',
-                    'attempts',
-                    'max_attempts',
-                    'timeout',
-                    'available_at'
-                ];
+                $this->process($queue, $rawPayload);
 
-                foreach ($required as $field) {
+                $this->jobsProcessed++;
 
-                    if (!array_key_exists($field, $payload)) {
-
-                        throw new \RuntimeException(
-                            "Invalid job payload: missing {$field}"
-                        );
-                    }
+                if ($this->shouldRestart()) {
+                    $this->output('Worker restarting: limit reached');
+                    break;
                 }
-
-                $class = $payload['class'];
-                $data  = $payload['data'];
-
-                // -----------------------------------------
-                // VERIFY JOB CLASS
-                // -----------------------------------------
-                if (!class_exists($class)) {
-
-                    throw new \RuntimeException(
-                        "Job not found: {$class}"
-                    );
-                }
-
-                // -----------------------------------------
-                // RESOLVE JOB THROUGH CONTAINER
-                // -----------------------------------------
-                $job = $this->app->get($class);
-
-                // -----------------------------------------
-                // INJECT RUNTIME DATA
-                // -----------------------------------------
-                $job->setPayload($data);
-
-                // -----------------------------------------
-                // UPDATE PROCESSING STATUS
-                // -----------------------------------------
-                $this->jobModel->updateProcessingJobLog(
-                    $payload['job_id']
-                );
-
-                // -----------------------------------------
-                // START EXECUTION TIMER
-                // -----------------------------------------
-                $start = microtime(true);
-
-                // -----------------------------------------
-                // EXECUTE JOB
-                // -----------------------------------------
-                $job->handle();
-
-                // -----------------------------------------
-                // TIMEOUT CHECK
-                // -----------------------------------------
-                $duration = microtime(true) - $start;
-
-                if ($duration > $payload['timeout']) {
-
-                    throw new \RuntimeException(
-                        sprintf(
-                            'Job timeout exceeded: %.2f seconds (limit: %d seconds)',
-                            $duration,
-                            $payload['timeout']
-                        )
-                    );
-                }
-
-                // -----------------------------------------
-                // UPDATE SUCCESS STATUS
-                // -----------------------------------------
-                $this->jobModel->updateSuccessJobLog(
-                    $payload['job_id']
-                );
-
-                echo "Job processed successfully\n";
-
             } catch (\Throwable $e) {
+                // Driver-level failure, e.g. Redis down or DB gone away.
+                // Log, wait, keep worker alive.
+                $this->logError('Worker loop error: ' . $e->getMessage());
+                sleep(3);
+            }
+        }
 
-                // -----------------------------------------
-                // DETERMINE ATTEMPT NUMBER
-                // -----------------------------------------
-                $attempts = (int) (
-                    $payload['attempts'] ?? 0
+        $this->output('Worker stopped');
+    }
+
+    private function process(
+        string $queue, 
+        string $rawPayload
+    ): void {
+        $payload = json_decode($rawPayload, true);
+
+        if (!is_array($payload) || !isset($payload['job_id'], $payload['class'])) {
+            $this->logError('Invalid job payload: ' . $rawPayload);
+            $this->driver->pushFailed($rawPayload);
+            $this->driver->ack($queue, $rawPayload);
+            return;
+        }
+
+        $jobId = (int) $payload['job_id'];
+        $class = $payload['class'];
+        $attempts = (int) ($payload['attempts'] ?? 0);
+        $maxAttempts = (int) ($payload['max_attempts'] ?? 5);
+        $timeout = (int) ($payload['timeout'] ?? 60);
+
+        $start = microtime(true);
+
+        try {
+            if (!class_exists($class)) {
+                throw new InvalidJobException("Job class {$class} does not exist");
+            }
+
+            $job = $this->app->get($class);
+
+            if (!$job instanceof JobInterface) {
+                throw new InvalidJobException("{$class} must implement JobInterface");
+            }
+
+            $this->jobModel->updateProcessingJobLog($jobId);
+
+            $job->setPayload($payload['data'] ?? []);
+            $job->handle();
+
+            $duration = microtime(true) - $start;
+            $durationMs = (int) round($duration * 1000);
+
+            if ($duration > $timeout) {
+                $this->logError(
+                    "Job {$class} (#{$jobId}) exceeded timeout: "
+                    . round($duration, 2) . "s > {$timeout}s"
                 );
+            }
 
-                $maxAttempts = (int) (
-                    $payload['max_attempts'] ?? 1
-                );
+            $this->jobModel->updateSuccessJobLog($jobId, $durationMs);
+            $this->driver->ack($queue, $rawPayload);
 
-                $attempts++;
+            $this->output("Processed {$class} (#{$jobId}) in " . round($duration, 3) . 's');
+        } catch (InvalidJobException $e) {
+            // Permanent failure, retrying cannot fix it
+            $this->jobModel->updateFailedJobLog($jobId, $e->getMessage(), $attempts + 1);
+            $this->driver->pushFailed($rawPayload);
+            $this->driver->ack($queue, $rawPayload);
 
-                // Keep the updated attempt count
-                // inside the payload for retries.
+            $this->logError("Job permanently failed {$class} (#{$jobId}): " . $e->getMessage());
+        } catch (\Throwable $e) {
+            $attempts++;
+
+            if ($attempts < $maxAttempts) {
+                $delay = $this->backoff($attempts);
+
                 $payload['attempts'] = $attempts;
+                $payload['available_at'] = time() + $delay;
 
-                // -----------------------------------------
-                // RETRY LOGIC
-                // -----------------------------------------
-                if (
-                    $attempts < $maxAttempts
-                    && isset($payload['class'])
-                ) {
+                $retryPayload = json_encode($payload, JSON_THROW_ON_ERROR);
 
-                    $retryDelay = $this->calculateRetryDelay(
-                        $attempts
-                    );
+                $this->driver->pushDelayed($queue, $retryPayload, time() + $delay);
+                $this->jobModel->updateRetryJobLog($jobId, $e->getMessage(), $attempts, $delay);
+                $this->driver->ack($queue, $rawPayload);
 
-                    $payload['available_at'] =
-                        time() + $retryDelay;
+                $this->output(
+                    "Job {$class} (#{$jobId}) failed, retry {$attempts}/{$maxAttempts} in {$delay}s"
+                );
+            } else {
+                $this->jobModel->updateFailedJobLog($jobId, $e->getMessage(), $attempts);
+                $this->driver->pushFailed($rawPayload);
+                $this->driver->ack($queue, $rawPayload);
 
-                    echo sprintf(
-                        "Job failed. Retrying attempt %d/%d in %d seconds: %s\n",
-                        $attempts,
-                        $maxAttempts,
-                        $retryDelay,
-                        $e->getMessage()
-                    );
-
-                    $this->push(
-                        $queue,
-                        json_encode(
-                            $payload,
-                            JSON_THROW_ON_ERROR
-                        )
-                    );
-
-                    continue;
-                }
-
-                // -----------------------------------------
-                // PERMANENT FAILURE
-                // -----------------------------------------
-                $this->handlePermanentFailure(
-                    $payload,
-                    $e
+                $this->logError(
+                    "Job exhausted {$class} (#{$jobId}) after {$attempts} attempts: "
+                    . $e->getMessage()
                 );
             }
         }
     }
 
-    // =========================================
-    // CALCULATE RETRY DELAY
-    // =========================================
-    protected function calculateRetryDelay(
-        int $attempt
+    private function backoff(
+        int $attempts
     ): int {
-
-        /*
-         * Exponential backoff:
-         *
-         * Attempt 1 → 5 seconds
-         * Attempt 2 → 10 seconds
-         * Attempt 3 → 20 seconds
-         * Attempt 4 → 40 seconds
-         * ...
-         *
-         * Maximum delay is capped at 300 seconds.
-         */
-
-        $baseDelay = 5;
-
-        $maxDelay = 300;
-
-        $delay = $baseDelay * (2 ** ($attempt - 1));
-
-        return min(
-            $delay,
-            $maxDelay
-        );
+        // 5, 10, 20, 40, 80... capped at 300s
+        return min(5 * (2 ** ($attempts - 1)), 300);
     }
 
-    // =========================================
-    // HANDLE PERMANENTLY FAILED JOB
-    // =========================================
-    protected function handlePermanentFailure(
-        array $payload,
-        \Throwable $exception
-    ): void {
-
-        $error = $exception->getMessage();
-
-        // -----------------------------------------
-        // FAILED JOB STORAGE
-        // -----------------------------------------
-        $this->push(
-            'failed',
-            json_encode(
-                [
-                    'payload'   => $payload,
-                    'error'     => $error,
-                    'failed_at' => time()
-                ],
-                JSON_THROW_ON_ERROR
-            )
-        );
-
-        // -----------------------------------------
-        // UPDATE FAILED JOB STATUS
-        // -----------------------------------------
-        if (isset($payload['job_id'])) {
-
-            $this->jobModel->updateFailedJobLog(
-                $payload['job_id'],
-                $error,
-                (int) ($payload['attempts'] ?? 0)
-            );
+    private function shouldRestart(): bool
+    {
+        if ($this->jobsProcessed >= $this->maxJobs) {
+            return true;
         }
 
-        echo "Job permanently failed: {$error}\n";
+        $memoryMb = memory_get_usage(true) / 1024 / 1024;
+
+        return $memoryMb >= $this->memoryLimitMb;
+    }
+
+    private function registerSignalHandlers(): void
+    {
+        if (!function_exists('pcntl_async_signals')) {
+            return; // Windows dev environment
+        }
+
+        pcntl_async_signals(true);
+
+        pcntl_signal(SIGTERM, fn() => $this->shouldStop = true);
+        pcntl_signal(SIGINT, fn() => $this->shouldStop = true);
+    }
+
+    private function output(
+        string $message
+    ): void {
+        echo '[' . date('Y-m-d H:i:s') . "] {$message}\n";
+    }
+
+    private function logError(string $message): void {
+        $this->output('ERROR: ' . $message);
+
+        try {
+            app(LogManager::class)->channel('queue')->error($message);
+        } catch (\Throwable) {
+            // Logging failure suppose not to kill worker
+        }
     }
 }

@@ -11,14 +11,32 @@ use Exception;
 
 class Connection
 {
-    protected ?PDO $sharedConnection = null;
+    protected ?PDO $pdo = null;
 
     public function __construct(
         protected Application $app
-    ) {
-        if ($this->sharedConnection === null) {
-            $this->sharedConnection = $this->connect();
+    ) {}
+
+    // =========================================
+    // GET DATABASE CONNECTION INSTANCE
+    // =========================================
+    public function getConnection(): PDO
+    {
+        if ($this->pdo === null) {
+            $this->pdo = $this->connect();
         }
+
+        return $this->pdo;
+    }
+
+    // =========================================
+    // RECONNECT (for long-running workers)
+    // =========================================
+    public function reconnect(): PDO
+    {
+        $this->pdo = null;
+
+        return $this->getConnection();
     }
 
     // =========================================
@@ -27,12 +45,13 @@ class Connection
     protected function connect(): PDO
     {
         $dbConfig = $this->app->config()
-            ->get('database.mysql', []); 
+            ->get('database.mysql', []);
 
-        $host =  $dbConfig['host'] ?? 'mysql';
-        $db   =  $dbConfig['name'] ?? 'shopcity';
-        $user =  $dbConfig['user'] ?? 'shopcity_user';
-        $pass =  $dbConfig['pass'] ?? '';
+        $host = $dbConfig['host'] ?? 'mysql';
+        $port = $dbConfig['port'] ?? 3306;
+        $db   = $dbConfig['name'] ?? null;
+        $user = $dbConfig['user'] ?? null;
+        $pass = $dbConfig['pass'] ?? '';
 
         if (!$db || !$user) {
             throw new Exception(
@@ -40,7 +59,7 @@ class Connection
             );
         }
 
-        $dsn = "mysql:host={$host};dbname={$db};charset=utf8mb4";
+        $dsn = "mysql:host={$host};port={$port};dbname={$db};charset=utf8mb4";
 
         try {
 
@@ -55,7 +74,7 @@ class Connection
                     PDO::ATTR_DEFAULT_FETCH_MODE =>
                         PDO::FETCH_ASSOC,
 
-                    PDO::ATTR_PERSISTENT => true
+                    PDO::ATTR_EMULATE_PREPARES => false,
                 ]
             );
 
@@ -63,16 +82,10 @@ class Connection
 
             throw new Exception(
                 'Database connection failed: ' .
-                $e->getMessage()
+                $e->getMessage(),
+                0,
+                $e
             );
         }
-    }
-
-    // =========================================
-    // GET DATABASE CONNECTION INSTANCE
-    // =========================================
-    public function getConnection(): PDO
-    {
-        return $this->sharedConnection;
     }
 }

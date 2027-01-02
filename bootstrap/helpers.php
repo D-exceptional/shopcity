@@ -10,14 +10,18 @@ use App\Routing\UrlGenerator;
 
 /**
  * -----------------------------------------
- * Application helper
+ * Dual (application & getter) helper
  * -----------------------------------------
  */
 if (!function_exists('app')) {
 
-    function app(): Application
-    {
-       return Application::getInstance();
+    function app(
+        ?string $abstract = null
+    ): mixed {
+
+        $app = Application::getInstance();
+
+       return $abstract === null ? $app : $app->get($abstract);
     }
 }
 

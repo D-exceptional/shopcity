@@ -42,15 +42,21 @@ class View
         array $data = []
     ): string {
 
+        $app = $this->app;
+
+        $viewConfig  = $app->config()->get('app.display');
+        $viewEnabled = $viewConfig['view_enabled'];
+        $viewBaseDir = $viewConfig['view_path'];
+
         // Check if views are enabled.
-        if (!$this->app->config()->get('app.display.view_enabled')) {
+        if (!$viewEnabled) {
             throw new \RuntimeException('Views are disabled in the configuration.');
         }
 
         // Resolve view directory.
         $viewPath = dirname(__DIR__, 2)
             . DIRECTORY_SEPARATOR
-            . $this->app->config()->get('app.display.view_path');
+            . $viewBaseDir;
 
         // Convert dot notation.
         $view = str_replace(

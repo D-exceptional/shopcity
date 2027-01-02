@@ -36,25 +36,32 @@ class EventDispatcher
         EventInterface $event
     ): void {
 
+        $app = $this->app;
+
         $eventClass = $event::class;
 
         foreach (
             $this->listeners[$eventClass] ?? []
             as $listenerClass
         ) {
+            try {
+                $listener = $app->get($listenerClass);
 
-            $listener = $this->app->get(
-                $listenerClass
-            );
-
-            $this->app
-                ->container()
-                ->call(
-                    [$listener, 'handle'],
-                    [
-                        'event' => $event
-                    ]
-                );
+                $app->container()
+                    ->call(
+                        [$listener, 'handle'],
+                        [
+                            'event' => $event
+                        ]
+                    );
+                
+            } catch (\Throwable $se) {
+                $app->logger()
+                    ->channel('events')
+                    ->error("Listener {$listener} failed for " . $eventClass, [
+                        ['error' => $se->getMessage()]
+                    ]);
+            }
         }
     }
 }

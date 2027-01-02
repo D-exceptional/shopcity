@@ -31,6 +31,13 @@ class Redis
         string $name = 'cache'
     ): Client {
 
+        if (!class_exists(Client::class)) {
+            throw new \RuntimeException(
+                'Redis features require the predis/predis package. ' .
+                'Install it with: composer require predis/predis'
+            );
+        }
+
         if (!isset($this->databases[$name])) {
             throw new InvalidArgumentException(
                 "Redis connection [{$name}] does not exist."

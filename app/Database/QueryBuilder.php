@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Database;
 
 use PDO;
+use PDOStatement;
 use Exception;
 
 class QueryBuilder
@@ -35,6 +36,8 @@ class QueryBuilder
 
     protected bool $lockForUpdate = false;
 
+    protected bool $skipLocked = false;
+
     protected bool $distinct = false;
 
     public function __construct(
@@ -45,8 +48,9 @@ class QueryBuilder
     // TABLE
     // =========================================
 
-    public function table(string $table): self
-    {
+    public function table(
+        string $table
+    ): self {
         $this->table = $table;
 
         return $this;
@@ -56,8 +60,9 @@ class QueryBuilder
     // SELECT
     // =========================================
 
-    public function select(array|string $columns): self
-    {
+    public function select(
+        array|string $columns
+    ): self {
         $this->selects = is_array($columns)
             ? $columns
             : [$columns];
@@ -212,8 +217,9 @@ class QueryBuilder
         return $this;
     }
 
-    public function whereNull(string $column): self
-    {
+    public function whereNull(
+        string $column
+    ): self {
         $this->wheres[] = [
             'boolean' => 'AND',
             'condition' => "{$column} IS NULL",
@@ -223,8 +229,9 @@ class QueryBuilder
         return $this;
     }
 
-    public function whereNotNull(string $column): self
-    {
+    public function whereNotNull(
+        string $column
+    ): self {
         $this->wheres[] = [
             'boolean' => 'AND',
             'condition' => "{$column} IS NOT NULL",
@@ -499,15 +506,17 @@ class QueryBuilder
     // LIMIT / OFFSET / PAGINATION
     // =========================================
 
-    public function limit(int $limit): self
-    {
+    public function limit(
+        int $limit
+    ): self {
         $this->limit = $limit;
 
         return $this;
     }
 
-    public function offset(int $offset): self
-    {
+    public function offset(
+        int $offset
+    ): self {
         $this->offset = $offset;
 
         return $this;
@@ -537,12 +546,20 @@ class QueryBuilder
         return $this;
     }
 
+    public function skipLocked(): self
+    {
+        $this->skipLocked = true;
+
+        return $this;
+    }
+
     // =========================================
     // INSERT
     // =========================================
 
-    public function insert(array $data): bool
-    {
+    public function insert(
+        array $data
+    ): bool {
         $columns = array_keys($data);
 
         $placeholders = implode(
@@ -562,8 +579,9 @@ class QueryBuilder
         );
     }
 
-    public function insertGetId(array $data): int
-    {
+    public function insertGetId(
+        array $data
+    ): int {
         $this->insert($data);
 
         return (int) $this->db->lastInsertId();
@@ -573,8 +591,9 @@ class QueryBuilder
     // UPDATE
     // =========================================
 
-    public function update(array $data): bool
-    {
+    public function update(
+        array $data
+    ): bool {
         $sets = [];
 
         $updateBindings = [];
@@ -617,6 +636,10 @@ class QueryBuilder
 
         $sql .= $this->compileWhere();
 
+        if ($this->limit !== null) {
+            $sql .= " LIMIT {$this->limit}";
+        }
+
         $this->execute($sql);
 
         $this->reset();
@@ -630,6 +653,10 @@ class QueryBuilder
             "DELETE FROM {$this->table}";
 
         $sql .= $this->compileWhere();
+
+        if ($this->limit !== null) {
+            $sql .= " LIMIT {$this->limit}";
+        }
 
         $stmt = $this->execute($sql);
 
@@ -821,16 +848,16 @@ class QueryBuilder
     protected function aggregate(
         string $expression
     ): mixed {
-        $sql = "SELECT {$expression} AS aggregate";
-
-        $sql .= $this->compileFrom();
+        $sql =
+            "SELECT {$expression} AS aggregate
+             FROM {$this->table}";
 
         $sql .= $this->compileJoin();
 
         $sql .= $this->compileWhere();
 
         $sql .= $this->compileGroup();
-        
+
         $sql .= $this->compileHaving();
 
         $stmt = $this->execute($sql);
@@ -905,7 +932,6 @@ class QueryBuilder
     // QUERY BUILDING
     // =========================================
 
-    /*
     protected function buildQuery(): string
     {
         $distinct = $this->distinct
@@ -922,8 +948,6 @@ class QueryBuilder
             implode(', ', $this->selects) .
             " FROM {$from}";
 
-        $sql .= $this->compileFrom();
-
         $sql .= $this->compileJoin();
 
         $sql .= $this->compileWhere();
@@ -938,36 +962,10 @@ class QueryBuilder
 
         if ($this->lockForUpdate) {
             $sql .= " FOR UPDATE";
-        }
 
-        return $sql;
-    }
-    */
-
-    protected function buildQuery(): string
-    {
-        $distinct = $this->distinct ? 'DISTINCT ' : '';
-
-        $sql = "SELECT " .
-            $distinct .
-            implode(', ', $this->selects);
-
-        $sql .= $this->compileFrom();
-
-        $sql .= $this->compileJoin();
-
-        $sql .= $this->compileWhere();
-
-        $sql .= $this->compileGroup();
-
-        $sql .= $this->compileHaving();
-
-        $sql .= $this->compileOrder();
-
-        $sql .= $this->compileLimit();
-
-        if ($this->lockForUpdate) {
-            $sql .= " FOR UPDATE";
+            if ($this->skipLocked) {
+                $sql .= " SKIP LOCKED";
+            }
         }
 
         return $sql;
@@ -976,21 +974,6 @@ class QueryBuilder
     // =========================================
     // WHERE COMPILER
     // =========================================
-
-    protected function compileFrom(): string
-    {
-        if ($this->fromSub !== null) {
-            return " FROM {$this->fromSub}";
-        }
-
-        if (!isset($this->table)) {
-            throw new Exception(
-                'QueryBuilder requires a table or FROM subquery.'
-            );
-        }
-
-        return " FROM {$this->table}";
-    }
 
     protected function compileWhere(): string
     {
@@ -1117,8 +1100,9 @@ class QueryBuilder
     // EXECUTION
     // =========================================
 
-    protected function execute(string $sql)
-    {
+    protected function execute(
+        string $sql
+    ): PDOStatement {
         $stmt = $this->db->prepare($sql);
 
         $stmt->execute(
@@ -1159,5 +1143,7 @@ class QueryBuilder
         $this->offset = null;
 
         $this->lockForUpdate = false;
+
+        $this->skipLocked = false;
     }
 }

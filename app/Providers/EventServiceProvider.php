@@ -23,7 +23,7 @@ class EventServiceProvider extends ServiceProvider
         $app = $this->app;
 
         $dispatcher = $app->get(EventDispatcher::class);
-        $events     = $app->config()->get('events');
+        $events     = $app->config()->get('events', []);
 
         foreach ($events as $event => $listeners) {
 

@@ -47,6 +47,11 @@ return [
             'path' => log_path('/router.log'),
             'level' => 'debug'
         ],
+
+        'queue' => [
+            'path' => log_path('/queue.log'),
+            'level' => 'debug'
+        ],
     ],
 
 ];

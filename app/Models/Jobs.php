@@ -8,6 +8,14 @@ class Jobs extends Model
 {
     protected string $table = 'jobs_log';
 
+    private const STATUSES = [
+        'pending',
+        'processing',
+        'retrying',
+        'completed',
+        'failed',
+    ];
+
     // =========================================
     // CREATE JOB LOG
     // =========================================
@@ -19,6 +27,8 @@ class Jobs extends Model
         int $delay
     ): int {
 
+        $now = time();
+
         return $this->table()
             ->insertGetId([
                 'queue'        => $queue,
@@ -27,7 +37,9 @@ class Jobs extends Model
                 'status'       => 'pending',
                 'attempts'     => 0,
                 'max_attempts' => $maxAttempts,
-                'available_at' => date('Y-m-d H:i:s', time() + $delay)
+                'available_at' => $now + $delay,
+                'created_at'   => $now,
+                'updated_at'   => $now,
             ]);
     }
 
@@ -40,22 +52,30 @@ class Jobs extends Model
 
         return $this->table()
             ->where('id', '=', $jobId)
-            ->update(['status' => 'processing']);
+            ->update([
+                'status'     => 'processing',
+                'updated_at' => time(),
+            ]);
     }
 
     // =========================================
     // UPDATE SUCCESS JOB LOG
     // =========================================
     public function updateSuccessJobLog(
-        int $jobId
+        int $jobId,
+        int $durationMs
     ): bool {
+
+        $now = time();
 
         return $this->table()
             ->where('id', '=', $jobId)
             ->update([
-                'status'         => 'completed', 
-                'execution_time' => date('Y-m-d H:i:s'), 
-                'processed_at'   => date('Y-m-d H:i:s')
+                'status'            => 'completed',
+                'execution_time_ms' => $durationMs,
+                'error_message'     => null,
+                'processed_at'      => $now,
+                'updated_at'        => $now,
             ]);
     }
 
@@ -68,16 +88,42 @@ class Jobs extends Model
         int $attempts
     ): bool {
 
+        $now = time();
+
         return $this->table()
             ->where('id', '=', $jobId)
             ->update([
-                'status'        => 'failed', 
-                'error_message' => $errorMessage, 
-                'failed_at'     => date('Y-m-d H:i:s'), 
-                'attempts'      => $attempts
+                'status'        => 'failed',
+                'error_message' => $errorMessage,
+                'attempts'      => $attempts,
+                'failed_at'     => $now,
+                'updated_at'    => $now,
             ]);
     }
-    
+
+    // =========================================
+    // UPDATE RETRY JOB LOG
+    // =========================================
+    public function updateRetryJobLog(
+        int $jobId,
+        string $errorMessage,
+        int $attempts,
+        int $delay
+    ): bool {
+
+        $now = time();
+
+        return $this->table()
+            ->where('id', '=', $jobId)
+            ->update([
+                'status'        => 'retrying',
+                'error_message' => $errorMessage,
+                'attempts'      => $attempts,
+                'available_at'  => $now + $delay,
+                'updated_at'    => $now,
+            ]);
+    }
+
     // =========================================
     // DELETE JOB LOG
     // =========================================
@@ -113,8 +159,8 @@ class Jobs extends Model
 
         return $this->table()
             ->when(
-                $status
-                && in_array($status, ['pending', 'processing','completed','failed']),
+                $status !== null
+                && in_array($status, self::STATUSES, true),
 
                 fn($query) =>
                     $query->where('status', '=', $status)
@@ -133,8 +179,8 @@ class Jobs extends Model
 
         return $this->table()
             ->when(
-                $status
-                && !is_null($status),
+                $status !== null
+                && in_array($status, self::STATUSES, true),
 
                 fn($query) =>
                     $query->where('status', '=', $status)
@@ -145,17 +191,19 @@ class Jobs extends Model
     // =========================================
     // GET JOB DASHBOARD STATS
     // =========================================
-    public function getJobStats(): array 
+    public function getJobStats(): array
     {
+        $stats = array_fill_keys(self::STATUSES, 0);
 
-        return [
-            'pending'    => $this->countJobs('pending'),
+        $rows = $this->table()
+            ->select(['status', 'COUNT(*) AS total'])
+            ->groupBy('status')
+            ->get();
 
-            'processing' => $this->countJobs('processing'),
+        foreach ($rows as $row) {
+            $stats[$row['status']] = (int) $row['total'];
+        }
 
-            'completed'  => $this->countJobs('completed'),
-
-            'failed'     => $this->countJobs('failed'),
-        ];
+        return $stats;
     }
 }

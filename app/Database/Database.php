@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Database;
 
 use PDO;
+use PDOStatement;
 use Throwable;
-
-use App\Database\Connection;
 
 class Database
 {
-    public PDO $db;
+    protected PDO $db;
 
     public function __construct(
         protected Connection $connection
@@ -20,31 +19,58 @@ class Database
     }
 
     // =========================================
+    // SYNC PDO WITH CONNECTION
+    // =========================================
+    /**
+     * If Connection reconnected (stale connection recovery
+     * in long-running workers), pick up the fresh PDO
+     * instead of holding the dead one.
+     */
+    protected function pdoInstance(): PDO
+    {
+        $pdo = $this->connection->getConnection();
+
+        if ($pdo !== $this->db) {
+            $this->db = $pdo;
+        }
+
+        return $this->db;
+    }
+
+    // =========================================
+    // PREPARE AND EXECUTE
+    // =========================================
+    protected function run(
+        string $sql,
+        array $params = []
+    ): PDOStatement {
+
+        $stmt = $this->pdoInstance()->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt;
+    }
+
+    // =========================================
     // QUERY LARGE DATA SETS
     // =========================================
     protected function queryAll(
-        string $sql, 
+        string $sql,
         array $params = []
     ): array {
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
-
-        return $stmt->fetchAll();
+        return $this->run($sql, $params)->fetchAll();
     }
 
     // =========================================
     // QUERY SINGLE DATA SET
     // =========================================
     protected function queryOne(
-        string $sql, 
+        string $sql,
         array $params = []
     ): ?array {
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
-
-        $result = $stmt->fetch();
+        $result = $this->run($sql, $params)->fetch();
 
         return $result ?: null;
     }
@@ -53,37 +79,50 @@ class Database
     // EXECUTE QUERY
     // =========================================
     protected function executeQuery(
-        string $sql, 
+        string $sql,
         array $params = []
     ): bool {
 
-        $stmt = $this->db->prepare($sql);
+        $this->run($sql, $params);
 
-        return $stmt->execute($params);
+        return true;
+    }
+
+    // =========================================
+    // EXECUTE AND GET AFFECTED ROWS
+    // =========================================
+    /**
+     * Use this instead of executeQuery() when the caller
+     * needs to know whether anything actually changed,
+     * e.g. claiming a job or optimistic locking.
+     */
+    protected function executeStatement(
+        string $sql,
+        array $params = []
+    ): int {
+
+        return $this->run($sql, $params)->rowCount();
     }
 
     // =========================================
     // FETCH COLUMN DATA
     // =========================================
     protected function fetchColumn(
-        string $sql, 
+        string $sql,
         array $params = []
     ): ?int {
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
+        $result = $this->run($sql, $params)->fetchColumn();
 
-        $result = $stmt->fetchColumn();
-
-        return $result !== false ? (int) $result : 0;
+        return $result !== false ? (int) $result : null;
     }
 
     // =========================================
     // GET LAST INSERTED DATA ID
     // =========================================
-    protected function lastInsertId(): string
+    protected function lastInsertId(): int
     {
-        return $this->db->lastInsertId();
+        return (int) $this->pdoInstance()->lastInsertId();
     }
 
     // =========================================
@@ -91,7 +130,13 @@ class Database
     // =========================================
     protected function beginTransaction(): bool
     {
-        return $this->db->beginTransaction();
+        $pdo = $this->pdoInstance();
+
+        if ($pdo->inTransaction()) {
+            return true;
+        }
+
+        return $pdo->beginTransaction();
     }
 
     // =========================================
@@ -99,7 +144,13 @@ class Database
     // =========================================
     protected function commit(): bool
     {
-        return $this->db->commit();
+        $pdo = $this->pdoInstance();
+
+        if (!$pdo->inTransaction()) {
+            return true;
+        }
+
+        return $pdo->commit();
     }
 
     // =========================================
@@ -107,31 +158,54 @@ class Database
     // =========================================
     protected function rollback(): bool
     {
-        return $this->db->rollBack();
+        $pdo = $this->pdoInstance();
+
+        if (!$pdo->inTransaction()) {
+            return true;
+        }
+
+        return $pdo->rollBack();
     }
 
     // =========================================
     // RUN TRANSACTION
     // =========================================
-    public function transaction(
+    protected function transaction(
         callable $callback
     ): mixed {
 
+        $pdo = $this->pdoInstance();
+
+        // Nested call: outer transaction owns commit/rollback
+        if ($pdo->inTransaction()) {
+            return $callback($pdo);
+        }
+
         try {
 
-            $this->beginTransaction();
+            $pdo->beginTransaction();
 
-            $result = $callback($this->db);
+            $result = $callback($pdo);
 
-            $this->commit();
+            $pdo->commit();
 
             return $result;
 
         } catch (Throwable $e) {
 
-            $this->rollback();
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
 
             throw $e;
         }
+    }
+
+    // =========================================
+    // GET DATABASE PDO INSTANCE
+    // =========================================
+    public function pdo(): PDO
+    {
+        return $this->pdoInstance();
     }
 }

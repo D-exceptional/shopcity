@@ -11,19 +11,6 @@ define(
 );
 
 // ------------------------------------
-// ERROR REPORTING
-//
-// Enable error reporting:
-// Set the values to 1 for local development
-// Set the values to 0 for production
-// ------------------------------------
-$isLocal = in_array($_ENV['APP_ENV'] ?? 'local', ['local', 'development']);
-ini_set('display_errors', $isLocal ? '1' : '0');
-ini_set('display_startup_errors', $isLocal ? '1' : '0');
-
-error_reporting(E_ALL);
-
-// ------------------------------------
 // TRACK BOOT TIME
 // ------------------------------------
 $appStart = microtime(true);

@@ -5,9 +5,10 @@ attachments/
 uploads/
 vendor/
 node_modules/
-storage/*
-!storage/framework/
-/database/backups/*
+
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
 
 # ================================
 # Prevent env from uploading
