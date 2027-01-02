@@ -276,6 +276,8 @@ class MailManager
                     $payload['mail_subject'],
                     $payload['mail_sender'],
                     $payload['mail_receiver'],
+                    date('Y-m-d'),
+                    date('H:i:s'),
                     $payload['mail_message'],
                     $payload['mail_filename'],
                     $payload['mail_extension']
@@ -378,6 +380,7 @@ class MailManager
         $this->logger
             ->channel('mail')
             ->info($response['message'], [
+                'success' => $response['success'],
                 'summary' => $response['summary'],
                 'errors' => $response['errors'],
             ]);

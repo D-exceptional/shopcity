@@ -16,8 +16,8 @@ class Mail extends Model
         string $date, 
         string $time,
         string $message,
-        string $filename,
-        string $extension
+        ?string $filename,
+        ?string $extension
     ): bool {
 
         return $this->table()

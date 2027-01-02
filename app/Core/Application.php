@@ -320,21 +320,25 @@ class Application
      */
     public function bootProviders(): void
     {
-        $start = microtime(true);
+        // $start = microtime(true);
 
+        /*
         $this->logger
             ->channel('provider')
             ->info('Booting providers...');
+        */
 
         foreach ($this->providers as $provider) {
             $provider->boot();
         }
 
+        /*
         $this->logger
             ->channel('provider')
             ->info('Providers booted', [
                 'elapsed_ms' => round((microtime(true) - $start) * 1000, 2),
             ]);
+        */
     }
 
     /**
@@ -346,11 +350,13 @@ class Application
             return;
         }
 
-        $start = microtime(true);
+        // $start = microtime(true);
 
+        /*
         $this->logger
             ->channel('application')
             ->info('Application booting...');
+        */
 
         $this->loadEnvironment();
 
@@ -365,11 +371,13 @@ class Application
             $this->bootProviders();
         }
 
+        /*
         $this->logger
             ->channel('application')
             ->info('Application booted', [
                 'elapsed_ms' => round((microtime(true) - $start) * 1000, 2),
             ]);
+        */
 
         $this->booted = true;
     }

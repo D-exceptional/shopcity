@@ -20,9 +20,13 @@ return [
 
         App\Providers\RoutingServiceProvider::class,
 
+        App\Providers\DatabaseServiceProvider::class,
+
         App\Providers\CacheServiceProvider::class,
 
         App\Providers\SessionServiceProvider::class,
+
+        App\Providers\QueueServiceProvider::class,
 
         App\Providers\EventServiceProvider::class,
 

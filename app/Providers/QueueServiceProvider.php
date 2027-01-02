@@ -9,6 +9,7 @@ use App\Queue\Drivers\DatabaseDriver;
 use App\Queue\Drivers\RedisDriver;
 use App\Queue\Queue;
 use App\Models\Jobs;
+use App\Redis\Redis;
 
 class QueueServiceProvider extends ServiceProvider 
 {
@@ -20,8 +21,17 @@ class QueueServiceProvider extends ServiceProvider
         $app = $this->app;
 
         $app->singleton(
+            RedisDriver::class,
+            function () use ($app) {
+                return new RedisDriver(
+                    $app->get(Redis::class)->queue()
+                );
+            }
+        );
+
+        $app->singleton(
             QueueInterface::class, 
-            function () {
+            function () use ($app) {
                 return match ($app->config()->get('queue.driver', 'redis')) {
                     'database' => $app->get(DatabaseDriver::class),
                     default    => $app->get(RedisDriver::class),
@@ -31,7 +41,7 @@ class QueueServiceProvider extends ServiceProvider
 
         $app->singleton(
             Queue::class, 
-            function () {
+            function () use ($app) {
                 return new Queue(
                     $app->get(QueueInterface::class),
                     $app->get(Jobs::class), 

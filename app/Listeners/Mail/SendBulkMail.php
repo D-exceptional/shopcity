@@ -27,8 +27,8 @@ class SendBulkMail extends Listener
                 $event->type
             ],
             'broadcast',
-            0,
-            3,
+            0, // No delay
+            5, // Number of attempts
             120 // 2 minutes in seconds. You can increase or reduce the time
         );
     }

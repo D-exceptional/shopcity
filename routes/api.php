@@ -16,8 +16,6 @@ use App\Http\Controllers\Api\{
     ProductMediaController, StoreController, UserController, WalletController, WishlistController,
 };
 
-/** @var \App\Facades\Route Route */
-
 // -------------------------------------------------
 // TEST ROUTES
 // -------------------------------------------------

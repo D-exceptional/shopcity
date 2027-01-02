@@ -19,14 +19,14 @@ class DatabaseServiceProvider extends ServiceProvider
 
         $app->singleton(
             Connection::class, 
-            function () {
+            function () use ($app) {
                 return new Connection($app);
             }
         );
 
         $app->singleton(
             Database::class, 
-            function () {
+            function () use ($app) {
                 return new Database($app->get(Connection::class));
             }
         );
@@ -34,7 +34,7 @@ class DatabaseServiceProvider extends ServiceProvider
         // Optional: allow type-hinting PDO directly anywhere
         $app->singleton(
             PDO::class, 
-            function () {
+            function () use ($app) {
                 return $app->get(Connection::class)->getConnection();
             }
         );

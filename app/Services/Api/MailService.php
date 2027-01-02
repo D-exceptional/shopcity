@@ -6,6 +6,7 @@ namespace App\Services\Api;
 
 use App\Support\TextManager;
 use App\Events\Mail\MailSent;
+use App\Models\Mail;
 use App\Events\EventDispatcher;
 
 class MailService
@@ -15,7 +16,7 @@ class MailService
 
     public function __construct(
         protected Result $result,
-        protected TextManager $textProcessor,
+        protected TextManager $textManager,
         protected EventDispatcher $eventDispatcher,
         protected Mail $mailModel,
     ) {
@@ -123,8 +124,8 @@ class MailService
     ): Result {
 
         $type     = $hasAttachment ? 'Multimedia' : 'Text';
-        $filename = null;
-        $file_ext = null;
+        $filename = 'None';
+        $file_ext = 'None';
         $filePath = null;
 
         // Handle file upload if exists

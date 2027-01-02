@@ -13,6 +13,11 @@ return [
             'level' => 'debug'
         ],
 
+        'event' => [
+            'path' => log_path('/event.log'),
+            'level' => 'debug'
+        ],
+
         'flutterwave' => [
             'path' => log_path('/flutterwave.log'),
             'level' => 'info'

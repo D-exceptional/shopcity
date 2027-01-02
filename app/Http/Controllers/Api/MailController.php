@@ -66,10 +66,10 @@ class MailController extends Controller
     */
     public function sendBulk(Request $request): Response
     {
-        $recipients    = $request->input('recipients');
+        $recipients    = json_decode($request->input('recipients'), true);
         $subject       = $request->input('subject');
         $message       = $request->input('message');
-        $recipients    = $request->input('sender');
+        $sender        = $request->input('sender');
         $file          = $request->file('attachment');
         $hasAttachment = isset($file) && !empty($file);
 

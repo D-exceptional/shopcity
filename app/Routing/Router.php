@@ -116,7 +116,7 @@ class Router
 
         try {
             $this->activeCollection = $name;
-            $router = $this;
+            // $router = $this;
             require $file;
         } finally {
             $this->activeCollection = $previous;
